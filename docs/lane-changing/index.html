@@ -1,402 +1,78 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head profile="http://gmpg.org/xfn/11">
-	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE7" />
-
-	<title>AC2Car &raquo; Lane Changing</title>
-	<link rel="alternate" type="application/rss+xml" title="RSS 2.0 - all posts" href="../feed.xml" />
-	
-
-	<!-- style START -->
-	<!-- default style -->
-	<style type="text/css" media="screen">@import url(../blog/wp-content/themes/inove/style.css);</style>
-	<!-- for translations -->
-		
-	<!-- style END -->
-
-	<!-- script START -->
-	<script type="text/javascript" src="../blog/wp-content/themes/inove/js/base.js"></script>
-	<script type="text/javascript" src="../blog/wp-content/themes/inove/js/menu.js"></script>
-	<!-- script END -->
-
-	<meta name='robots' content='max-image-preview:large' />
-
-<style type="text/css">
-img.wp-smiley,
-img.emoji {
-	display: inline !important;
-	border: none !important;
-	box-shadow: none !important;
-	height: 1em !important;
-	width: 1em !important;
-	margin: 0 0.07em !important;
-	vertical-align: -0.1em !important;
-	background: none !important;
-	padding: 0 !important;
-}
-</style>
-	<link rel='stylesheet' id='wp-block-library-css'  href='../blog/wp-includes/css/dist/block-library/style.min.css' type='text/css' media='all' />
-<style id='global-styles-inline-css' type='text/css'>
-body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--duotone--dark-grayscale: url('#wp-duotone-dark-grayscale');--wp--preset--duotone--grayscale: url('#wp-duotone-grayscale');--wp--preset--duotone--purple-yellow: url('#wp-duotone-purple-yellow');--wp--preset--duotone--blue-red: url('#wp-duotone-blue-red');--wp--preset--duotone--midnight: url('#wp-duotone-midnight');--wp--preset--duotone--magenta-yellow: url('#wp-duotone-magenta-yellow');--wp--preset--duotone--purple-green: url('#wp-duotone-purple-green');--wp--preset--duotone--blue-orange: url('#wp-duotone-blue-orange');--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
-</style>
- 
-
-<link rel="canonical" href="https://ac2car.org/lane-changing/" />
-
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane Changing | AC2Car</title>
+<meta name="description" content="A slot switching primer This is a photo showing an AC2Car track with a well designed Lane Change Area. Although the copper taping is not completely done, you can see how…">
+<link rel="canonical" href="https://ac2car.org/lane-changing/">
+<meta property="og:title" content="Lane Changing | AC2Car"><meta property="og:description" content="A slot switching primer This is a photo showing an AC2Car track with a well designed Lane Change Area. Although the copper taping is not completely done, you can see how…"><meta property="og:image" content="https://ac2car.org/photos/jimmys-northline-raceway/img_1446.webp">
+<link rel="alternate" type="application/rss+xml" title="AC2Car" href="../feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script src="../site.js" defer></script>
 </head>
-
-
 <body>
-<!-- wrap START -->
-<div id="wrap">
-
-<!-- container START -->
-<div id="container"  >
-
-<!-- header START -->
-<div id="header">
-
-	<!-- banner START -->
-		<!-- banner END -->
-	<div id="caption">
-
-		<div id="tagline"></div>
-	</div>
-
-	<div class="fixed"></div>
-</div>
-<!-- header END -->
-
-<!-- navigation START -->
-<div id="navigation">
-	<!-- menus START -->
-	<ul id="menus">
-		<li class="page_item"><a class="home" title="Home" href="../">Home</a></li>
-		<li class="page_item page-item-314"><a href="../posts/">Blog</a></li>
-<li class="page_item page-item-5"><a href="../">About</a></li>
-<li class="page_item page-item-34"><a href="../gallery/">Our Tracks</a></li>
-<li class="page_item page-item-20"><a href="../detailed-information/">Detailed Information</a></li>
-<li class="page_item page-item-31"><a href="../track-building/">Track Building</a></li>
-<li class="page_item page-item-29 current_page_item"><a href="./" aria-current="page">Lane Changing</a></li>
-<li class="page_item page-item-6"><a href="../electrical/">Electrical</a></li>
-<li class="page_item page-item-151"><a href="../contact-us/">Contact Us</a></li>
-<li class="page_item page-item-210"><a href="../testimonials/">Testimonials</a></li>
-		<li><a class="lastmenu" href="javascript:void(0);"></a></li>
-	</ul>
-	<!-- menus END -->
-
-	<!-- searchbox START -->
-	<div id="searchbox">
-					<form action="../search/" method="get">
-				<div class="content">
-					<input type="text" class="textfield" name="s" size="24" value="" />
-					<input type="submit" class="button" value="" />
-				</div>
-			</form>
-			</div>
-<script type="text/javascript">
-//<![CDATA[
-	var searchbox = MGJS.$("searchbox");
-	var searchtxt = MGJS.getElementsByClassName("textfield", "input", searchbox)[0];
-	var searchbtn = MGJS.getElementsByClassName("button", "input", searchbox)[0];
-	var tiptext = "Type text to search here...";
-	if(searchtxt.value == "" || searchtxt.value == tiptext) {
-		searchtxt.className += " searchtip";
-		searchtxt.value = tiptext;
-	}
-	searchtxt.onfocus = function(e) {
-		if(searchtxt.value == tiptext) {
-			searchtxt.value = "";
-			searchtxt.className = searchtxt.className.replace(" searchtip", "");
-		}
-	}
-	searchtxt.onblur = function(e) {
-		if(searchtxt.value == "") {
-			searchtxt.className += " searchtip";
-			searchtxt.value = tiptext;
-		}
-	}
-	searchbtn.onclick = function(e) {
-		if(searchtxt.value == "" || searchtxt.value == tiptext) {
-			return false;
-		}
-	}
-//]]>
-</script>
-	<!-- searchbox END -->
-
-	<div class="fixed"></div>
-</div>
-<!-- navigation END -->
-<!-- content START -->
-<div id="content">
-
-	<!-- main START -->
-	<div id="main">
-
-
-	<div class="post" id="post-29">
-		<h2>Lane Changing</h2>
-		<div class="info">
-			<span class="date">April 15th, 2009</span>
-									<div class="fixed"></div>
-		</div>
-		<div class="content">
-			<h4>A slot switching primer</h4>
-<p><a href="../blog/wp-content/uploads/2009/03/dlirchangearea.jpg"><img class="size-medium wp-image-119 alignleft" title="dlirchangearea" src="../blog/wp-content/uploads/2009/03/dlirchangearea-225x300.jpg" alt="dlirchangearea" width="225" height="300" srcset="../blog/wp-content/uploads/2009/03/dlirchangearea-225x300.jpg 225w, ../blog/wp-content/uploads/2009/03/dlirchangearea.jpg 480w" sizes="(max-width: 225px) 100vw, 225px" /></a>This is a photo showing an AC2Car track with a well designed Lane Change Area.<br />
-Although the copper taping is not completely done, you can see how the field of cars come to the end of a straight and funnel into a chicane. Here the racers will be forced to cue up and pass single file over the Lane Change Switches where drivers can redirect their car to take the inside our outside of the road.<br />
-Since the AC2Car system allows two cars to share the same slot, 6 cars can race on this particular track. The mechanical switches beneath the Lane Change Area shown, allows each driver to choose one of two slots that are cut for them around the length of the circuit. This is necessary because changing to an inside or outside lane may be required to pass slower cars blocking on a scale width road course.<br />
-By adding a chicane or tight hairpin turn to your track, just ahead of the Lane Change Switches, cars will be going over the switches in single file. This gives drivers the freedom to cut across the roadway without side swiping an adjacent racer whenever he chooses to redirect his car.<br />
-Note how the 6 slots funnel down to three slots after the chicane and before the cars pass over the Lane Change Area. This allows a driver, on every lap, to actuate his Lane Change Switch and send his car to do an inside lap of the circuit, or do nothing and the car will continue running in the slot that&#8217;s cut on the outside of the roadway.<br />
-Also car #2 in the foreground can be seen right over the Pit Enter Switch. A driver actuating this switch as the car passes over, would allow it to turn in for what appears to be a much needed pit stop. Again, note that the pit lane slot and a few other slots in this photo have not been copper taped yet.</p>
-<h4>Chicane or Hairpin turn</h4>
-<p>The secret to a good AC2Car routed track with two cars running in the same slot is that it needs to have its lane changing area designed just past a chicane, or hairpin. This way the slots in the track necks down, just before the switches, to force the field of cars to go through slowly in line. This not only minimizes shunts that occur as cars cross other lanes, but it allows the time to make a decision as to whether to stay in the regular lane or cross to the passing lane. Something the plastic tracks cannot provide.<a href="../blog/wp-content/uploads/2009/03/jimmylanechangeredo.jpg"><img loading="lazy" class="alignright size-medium wp-image-121" title="jimmylanechangeredo" src="../blog/wp-content/uploads/2009/03/jimmylanechangeredo-300x225.jpg" alt="jimmylanechangeredo" width="300" height="225" srcset="../blog/wp-content/uploads/2009/03/jimmylanechangeredo-300x225.jpg 300w, ../blog/wp-content/uploads/2009/03/jimmylanechangeredo.jpg 640w" sizes="(max-width: 300px) 100vw, 300px" /></a></p>
-<p>On an AC2Car track, racing 4 cars, each of two lanes has two ways to get around the track, an inner and outer lap. Each lane will run two cars in the same slot, independently controlled. Car #1A and #1B share lane 1, and Car #2A and #2B share Lane 2. All racing independently, blocking and passing by changing over to a second slot cut on the opposite side of the roadway. The track drawing attached, is a perfect example of how the 4 slots come together into two before the cars go over the lane change switches. This forces all 4 cars to run in two slots in single file as they go over their lane changer. This also minimizes side swiping as cars change sides of the road. Both slots fan out, right after their respective lane change switch. This separates the 2 slots back into the standard 4 slot AC2Car pattern. Each lane&#8217;s switch either redirects the car to the opposite side, or do nothing and the car will continue in the inner slot. The four controllers are labeled Lane 1A, Lane 1B, Lane 2A and Lane2B Confusing when you just glance over it, but by carefully studying its flow you will better understand its merits. This AC2Car system of track design will give you a far more exciting track to race on.</p>
-<p><a href="../blog/wp-content/uploads/2009/03/laneexample.jpg"><img loading="lazy" class="alignnone size-full wp-image-122" title="laneexample" src="../blog/wp-content/uploads/2009/03/laneexample.jpg" alt="laneexample" width="640" height="321" srcset="../blog/wp-content/uploads/2009/03/laneexample.jpg 640w, ../blog/wp-content/uploads/2009/03/laneexample-300x150.jpg 300w" sizes="(max-width: 640px) 100vw, 640px" /></a></p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="../"><img src="../logo.png" width="328" height="82" alt="AC2Car home"></a>
+<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="Main"><a href="../detailed-information/">How It Works</a><a href="../track-building/">Track Building</a><a href="../lane-changing/" aria-current=page>Lane Changing</a><a href="../electrical/">Electrical</a><a href="../gallery/">Our Tracks</a><a href="../posts/">Blog</a></nav>
+</div></header>
+<main id="main">
+<div class="title"><div class="wrap"><h1>Lane Changing</h1></div></div><div class="wrap page toc"><div class="prose"><h2 id="a-slot-switching-primer">A slot switching primer</h2>
+<figure class="tall"><a href="../blog/wp-content/uploads/2009/03/dlirchangearea.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/dlirchangearea.jpg" width="480" height="640" alt="The lane change area after the Ford Chicane on Legends International Raceway" loading="lazy"></a></figure>
+<p>This is a photo showing an AC2Car track with a well designed Lane Change Area.<br /> Although the copper taping is not completely done, you can see how the field of cars come to the end of a straight and funnel into a chicane. Here the racers will be forced to cue up and pass single file over the Lane Change Switches where drivers can redirect their car to take the inside our outside of the road.<br /> Since the AC2Car system allows two cars to share the same slot, 6 cars can race on this particular track.</p>
+<p>The mechanical switches beneath the Lane Change Area shown, allows each driver to choose one of two slots that are cut for them around the length of the circuit. This is necessary because changing to an inside or outside lane may be required to pass slower cars blocking on a scale width road course.<br /> By adding a chicane or tight hairpin turn to your track, just ahead of the Lane Change Switches, cars will be going over the switches in single file. This gives drivers the freedom to cut across the roadway without side swiping an adjacent racer whenever he chooses to redirect his car.<br /> Note how the 6 slots funnel down to three slots after the chicane and before the cars pass over the Lane Change Area.</p>
+<p>This allows a driver, on every lap, to actuate his Lane Change Switch and send his car to do an inside lap of the circuit, or do nothing and the car will continue running in the slot that’s cut on the outside of the roadway.<br /> Also car #2 in the foreground can be seen right over the Pit Enter Switch. A driver actuating this switch as the car passes over, would allow it to turn in for what appears to be a much needed pit stop. Again, note that the pit lane slot and a few other slots in this photo have not been copper taped yet.</p>
+<h2 id="chicane-or-hairpin-turn">Chicane or Hairpin turn</h2>
+<figure class="wide"><a href="../blog/wp-content/uploads/2009/03/jimmylanechangeredo.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/jimmylanechangeredo.jpg" width="640" height="480" alt="The rebuilt hairpin and lane change area on Northline Raceway" loading="lazy"></a></figure>
+<p>The secret to a good AC2Car routed track with two cars running in the same slot is that it needs to have its lane changing area designed just past a chicane, or hairpin. This way the slots in the track necks down, just before the switches, to force the field of cars to go through slowly in line. This not only minimizes shunts that occur as cars cross other lanes, but it allows the time to make a decision as to whether to stay in the regular lane or cross to the passing lane. Something the plastic tracks cannot provide.</p>
+<p>On an AC2Car track, racing 4 cars, each of two lanes has two ways to get around the track, an inner and outer lap. Each lane will run two cars in the same slot, independently controlled. Car #1A and #1B share lane 1, and Car #2A and #2B share Lane 2. All racing independently, blocking and passing by changing over to a second slot cut on the opposite side of the roadway. The track drawing attached, is a perfect example of how the 4 slots come together into two before the cars go over the lane change switches.</p>
+<p>This forces all 4 cars to run in two slots in single file as they go over their lane changer. This also minimizes side swiping as cars change sides of the road. Both slots fan out, right after their respective lane change switch. This separates the 2 slots back into the standard 4 slot AC2Car pattern. Each lane’s switch either redirects the car to the opposite side, or do nothing and the car will continue in the inner slot. The four controllers are labeled Lane 1A, Lane 1B, Lane 2A and Lane2B Confusing when you just glance over it, but by carefully studying its flow you will better understand its merits. This AC2Car system of track design will give you a far more exciting track to race on.</p>
+<figure class="wide"><a href="../blog/wp-content/uploads/2009/03/laneexample.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/laneexample.jpg" width="640" height="321" alt="Plan of a four car track showing the inner and outer way around for each lane" loading="lazy"></a></figure>
 <p>The way we race, if a slower car is blocking,</p>
 <ol>
 <li>The slow driver really should let the faster car pass. No different than what is expected in real racing!</li>
 <li>The faster car needing to pass should drop back as he comes to the switch because he not only has to negotiate the hairpin turn slowly in single file, but he needs to see which side the car in front decides to choose to race on. If he drops back a bit, no one can pass him from behind because the whole field of cars are forced into single file to get through the tight hairpin or chicane. Like real racing, he sees which side of the roadway the blocking car chooses as it leaves the turn and he takes the opposite side. This careful planning allows him the whole next lap, to beat the other car back to the lane switching area. Each time the cars slow and regroup at the hairpin, or chicane, that decision is made again. No different than what Mario Andretti needed to do at slow turns each lap of every race he ever ran in.</li>
 </ol>
-<h4>Lane Changing</h4>
-<h5>Rotating Arm Changers</h5>
+<h2 id="lane-changing">Lane Changing</h2>
+<h3>Rotating Arm Changers</h3>
 <p>The simple 12 volt solenoid used to pull the bell crank of this home made lane change switch cost less than $4. It can be bought online at alltronics</p>
-<p>The best part about this solenoid is that it has a built in return spring. Normally, this spring pressure is what holds the frog, on the track above, pressed to one side in a recess cut for it in the side of the slot. This allows cars to pass straight through. When energized, the solenoid tugs on the linkage rotating the frog out to redirect the car&#8217;s shoe into an adjacent slot.</p>
-<p><a href="../blog/wp-content/uploads/2009/03/lc03.jpg"><img loading="lazy" class="alignnone size-full wp-image-115" title="lc03" src="../blog/wp-content/uploads/2009/03/lc03.jpg" alt="lc03" width="360" height="270" srcset="../blog/wp-content/uploads/2009/03/lc03.jpg 360w, ../blog/wp-content/uploads/2009/03/lc03-300x225.jpg 300w" sizes="(max-width: 360px) 100vw, 360px" /></a></p>
+<p>The best part about this solenoid is that it has a built in return spring. Normally, this spring pressure is what holds the frog, on the track above, pressed to one side in a recess cut for it in the side of the slot. This allows cars to pass straight through. When energized, the solenoid tugs on the linkage rotating the frog out to redirect the car’s shoe into an adjacent slot.</p>
+<figure class="small"><a href="../blog/wp-content/uploads/2009/03/lc03.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/lc03.jpg" width="360" height="270" alt="Rotating lane changer with its 12 volt solenoid" loading="lazy"></a></figure>
 <p>With a bit of ingenuity, rotating lane change switches can be made at home. The rotary switches on Legends and Northline are really simple home made devices.</p>
-<p>The &#8220;frog&#8221; (or as Bryan calls it, &#8220;the flipper&#8221;) is a railroad term used to describe the mechanism that physically guides a train over to a new track. In our case it is the mechanical means by which the car&#8217;s guide flag is redirected.</p>
-<p><a href="../blog/wp-content/uploads/2009/03/lc01.jpg"><img loading="lazy" class="alignnone size-full wp-image-116" title="lc01" src="../blog/wp-content/uploads/2009/03/lc01.jpg" alt="lc01" width="360" height="270" srcset="../blog/wp-content/uploads/2009/03/lc01.jpg 360w, ../blog/wp-content/uploads/2009/03/lc01-300x225.jpg 300w" sizes="(max-width: 360px) 100vw, 360px" /></a></p>
-<p>For my rotating lane changer I used a 1/8&#8243; dia steel welding rod that is hammered flat for about 1 1/4&#8243; where it strikes the passing car&#8217;s guide shoe to redirect it into the second slot around the track. This steel rod is bent to form a bell crank that gets tugged and thereby rotated by the solenoid beneath the track.</p>
-<p>I welded a hinge to the 1/8 rod for the solenoid to link on to. This assembly forms my mechanical &#8220;bell crank&#8221; that changes linear movement to rotational movement.</p>
-<p><a href="../blog/wp-content/uploads/2009/03/lc02.jpg"><img loading="lazy" class="alignnone size-full wp-image-117" title="lc02" src="../blog/wp-content/uploads/2009/03/lc02.jpg" alt="lc02" width="360" height="270" srcset="../blog/wp-content/uploads/2009/03/lc02.jpg 360w, ../blog/wp-content/uploads/2009/03/lc02-300x225.jpg 300w" sizes="(max-width: 360px) 100vw, 360px" /></a></p>
+<p>The “frog” (or as Bryan calls it, “the flipper”) is a railroad term used to describe the mechanism that physically guides a train over to a new track. In our case it is the mechanical means by which the car’s guide flag is redirected.</p>
+<figure class="small"><a href="../blog/wp-content/uploads/2009/03/lc01.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/lc01.jpg" width="360" height="270" alt="The steel frog set in the slot beside a car" loading="lazy"></a></figure>
+<p>For my rotating lane changer I used a 1/8″ dia steel welding rod that is hammered flat for about 1 1/4″ where it strikes the passing car’s guide shoe to redirect it into the second slot around the track. This steel rod is bent to form a bell crank that gets tugged and thereby rotated by the solenoid beneath the track.</p>
+<p>I welded a hinge to the 1/8 rod for the solenoid to link on to. This assembly forms my mechanical “bell crank” that changes linear movement to rotational movement.</p>
+<figure class="small"><a href="../blog/wp-content/uploads/2009/03/lc02.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/lc02.jpg" width="360" height="270" alt="Rotating lane changer seen from the solenoid end" loading="lazy"></a></figure>
 <p>I used kitchen counter, solid surface samples with a hole drilled in it as the bearing surface for the bell crank to pivot in. These free samples from the local home improvement store are thin, cheap, and very hard. They make it easy to adjust the attitude of the bell crank in relationship to the Y in the slots above it.</p>
-<p>The 2 Formica samples, glued onto the wood blocks supporting the solenoid, hold the 1/8&#8243; dia steel rod in place allowing it to swivel in the two holes drilled through the Formica. These slip fit holes in the Formica chips act as the rod&#8217;s bushings. By slightly shifting the Formica samples around on the wood block before gluing, the steel rod and it&#8217;s &#8220;frog&#8221; can be accurately adjusted to be perpendicular to the top of the Formica chip and get maximum movement by the solenoid.</p>
+<p>The 2 Formica samples, glued onto the wood blocks supporting the solenoid, hold the 1/8″ dia steel rod in place allowing it to swivel in the two holes drilled through the Formica. These slip fit holes in the Formica chips act as the rod’s bushings. By slightly shifting the Formica samples around on the wood block before gluing, the steel rod and it’s “frog” can be accurately adjusted to be perpendicular to the top of the Formica chip and get maximum movement by the solenoid.</p>
 <p>Temporarily hold the whole switch assembly to the bottom of the track using two faced tape. This allows to still be able to rotate the assembly until the frog is in perfect position to fit the Y in the slots of the track above. Once perfect placement was accomplished then drywall screws were used to permanently fasten the switch assembly to the track.</p>
-<p>Even though my lane change mechanism is primitive looking, (Bryan and Dave call it the &#8220;Fred Flintstone&#8221; design) I&#8217;m proud to say that it is an effectively robust design that can be tweaked to fit just right. I made 9 switches of this type to redirect cars on Dave&#8217;s Legends International Raceway. They are similar to the 8 switches that have been working on Northline Raceway for about 12 years. Crude, but effective.</p>
-<h5>Vertical Blade Changers</h5>
-<p><a href="../blog/wp-content/uploads/2009/03/danlc02.jpg"><img loading="lazy" class="alignnone size-medium wp-image-155" title="danlc02" src="../blog/wp-content/uploads/2009/03/danlc02-300x225.jpg" alt="danlc02" width="300" height="225" srcset="../blog/wp-content/uploads/2009/03/danlc02-300x225.jpg 300w, ../blog/wp-content/uploads/2009/03/danlc02.jpg 640w" sizes="(max-width: 300px) 100vw, 300px" /></a></p>
-<p><a href="../blog/wp-content/uploads/2009/03/danlc01.jpg"><img loading="lazy" class="alignnone size-medium wp-image-156" title="danlc01" src="../blog/wp-content/uploads/2009/03/danlc01-300x225.jpg" alt="danlc01" width="300" height="225" srcset="../blog/wp-content/uploads/2009/03/danlc01-300x225.jpg 300w, ../blog/wp-content/uploads/2009/03/danlc01.jpg 640w" sizes="(max-width: 300px) 100vw, 300px" /></a></p>
+<p>Even though my lane change mechanism is primitive looking, (Bryan and Dave call it the “Fred Flintstone” design) I’m proud to say that it is an effectively robust design that can be tweaked to fit just right. I made 9 switches of this type to redirect cars on Dave’s Legends International Raceway. They are similar to the 8 switches that have been working on Northline Raceway for about 12 years. Crude, but effective.</p>
+<h3>Vertical Blade Changers</h3>
+<figure class="wide"><a href="../blog/wp-content/uploads/2009/03/danlc02.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/danlc02.jpg" width="640" height="480" alt="A car being steered into the second slot by a vertical blade lane changer" loading="lazy"></a></figure>
+<figure class="wide"><a href="../blog/wp-content/uploads/2009/03/danlc01.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/danlc01.jpg" width="640" height="480" alt="Two chassis passing over a vertical blade lane changer" loading="lazy"></a></figure>
 <p><a href="../blog/wp-content/uploads/2009/03/ac2carverticallanechange.pdf">click here to download a detailed pdf about vertical lane changers</a></p>
-<h5>Pivoting Arm Changers</h5>
-<p><a href="../blog/wp-content/uploads/2009/03/pivotarmchanger.jpg"><img loading="lazy" class="alignnone size-full wp-image-114" title="pivotarmchanger" src="../blog/wp-content/uploads/2009/03/pivotarmchanger.jpg" alt="pivotarmchanger" width="640" height="455" srcset="../blog/wp-content/uploads/2009/03/pivotarmchanger.jpg 640w, ../blog/wp-content/uploads/2009/03/pivotarmchanger-300x213.jpg 300w" sizes="(max-width: 640px) 100vw, 640px" /></a></p>
-<p><img src="file:///Users/bryan/Desktop/pivotArmChanger.jpg" alt="" /></p>
-<h4>Pit Lane entering</h4>
+<h3>Pivoting Arm Changers</h3>
+<figure class="wide"><a href="../blog/wp-content/uploads/2009/03/pivotarmchanger.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/pivotarmchanger.jpg" width="640" height="455" alt="Drawing of a pivoting arm lane changer" loading="lazy"></a></figure>
+<h2 id="pit-lane-entering">Pit Lane entering</h2>
 <p>There are two ways that you can create a realistic pit entry. Old Le Mans Style and modern pit road style.</p>
-<p>Old Le Mans Style</p>
-<p>On the old Le Mans circuit the pits were accessible from the front straight. When cars came to the box they simply drove to the side of the road. Dave&#8217;s Legends International Raceway has implemented this type of pit entry and it can be seen in the pictures below. For this style you will need 1 changer for each car.</p>
-<p><a href="../blog/wp-content/uploads/2009/03/pitdetail.jpg"><img loading="lazy" class="alignnone size-full wp-image-111" title="pitdetail" src="../blog/wp-content/uploads/2009/03/pitdetail.jpg" alt="pitdetail" width="480" height="640" srcset="../blog/wp-content/uploads/2009/03/pitdetail.jpg 480w, ../blog/wp-content/uploads/2009/03/pitdetail-225x300.jpg 225w" sizes="(max-width: 480px) 100vw, 480px" /></a></p>
-<p><a href="../blog/wp-content/uploads/2009/03/runoff3.jpg"><img loading="lazy" class="alignnone size-full wp-image-112" title="runoff3" src="../blog/wp-content/uploads/2009/03/runoff3.jpg" alt="runoff3" width="480" height="640" srcset="../blog/wp-content/uploads/2009/03/runoff3.jpg 480w, ../blog/wp-content/uploads/2009/03/runoff3-225x300.jpg 225w" sizes="(max-width: 480px) 100vw, 480px" /></a></p>
-<p>Modern Pit Lane Style</p>
+<h3>Old Le Mans Style</h3>
+<p>On the old Le Mans circuit the pits were accessible from the front straight. When cars came to the box they simply drove to the side of the road. Dave’s Legends International Raceway has implemented this type of pit entry and it can be seen in the pictures below. For this style you will need 1 changer for each car.</p>
+<figure class="tall"><a href="../blog/wp-content/uploads/2009/03/pitdetail.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/pitdetail.jpg" width="480" height="640" alt="Individual pit boxes along the front straight on Legends" loading="lazy"></a></figure>
+<figure class="tall"><a href="../blog/wp-content/uploads/2009/03/runoff3.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/runoff3.jpg" width="480" height="640" alt="Cars passing the pits on Legends International Raceway" loading="lazy"></a></figure>
+<h3>Modern Pit Lane Style</h3>
 <p>Second, you can create a seperate pit lane entry for you pits. In this style drivers enter the pit lane from the main track and then enter their respective box from the pit lane. This involves 1 shared changer per car pair on the main track and then a single changer for each pit box. The picture below shows the pit lane of an AC2Car track.</p>
-<p><a href="../blog/wp-content/uploads/2009/03/modernpitentry.jpg"><img loading="lazy" class="alignnone size-full wp-image-214" title="modernpitentry" src="../blog/wp-content/uploads/2009/03/modernpitentry.jpg" alt="modernpitentry" width="640" height="480" srcset="../blog/wp-content/uploads/2009/03/modernpitentry.jpg 640w, ../blog/wp-content/uploads/2009/03/modernpitentry-300x225.jpg 300w" sizes="(max-width: 640px) 100vw, 640px" /></a></p>
-<p><a href="../blog/wp-content/uploads/2009/03/2008_0724slotcarpics0002.jpg"><img loading="lazy" class="alignnone size-full wp-image-265" title="2008_0724slotcarpics0002" src="../blog/wp-content/uploads/2009/03/2008_0724slotcarpics0002.jpg" alt="2008_0724slotcarpics0002" width="640" height="480" srcset="../blog/wp-content/uploads/2009/03/2008_0724slotcarpics0002.jpg 640w, ../blog/wp-content/uploads/2009/03/2008_0724slotcarpics0002-300x225.jpg 300w" sizes="(max-width: 640px) 100vw, 640px" /></a></p>
-			<div class="fixed"></div>
-		</div>
-	</div>
-
-	<script type="text/javascript" src="../blog/wp-content/themes/inove/js/comment.js"></script>
-
-
-
-
-	<div class="messagebox">
-		Comments are closed.	</div>
-
-
-	</div>
-	<!-- main END -->
-
-	
-<!-- sidebar START -->
-<div id="sidebar">
-
-<!-- sidebar north START -->
-<div id="northsidebar" class="sidebar">
-
-	<!-- feeds -->
-	<div class="widget widget_feeds">
-		<div class="content">
-			<div id="subscribe">
-				<a rel="external nofollow" id="feedrss" title="Subscribe to this blog..." href="../feed.xml"><abbr title="Really Simple Syndication">RSS</abbr></a>
-							</div>
-						<div class="fixed"></div>
-		</div>
-	</div>
-
-	<!-- showcase -->
-	
-
-		<div id="recent-posts-2" class="widget widget_recent_entries">
-		<h3>Recent Posts</h3>
-		<ul>
-											<li>
-					<a href="../racing-action-on-jimmys-northline-raceway/">Racing Action on Jimmy&#8217;s Northline Raceway</a>
-									</li>
-											<li>
-					<a href="../jimmys-northline-raceway-made-it-on-the-carrerausa-youtube-feed/">Jimmy&#8217;s Northline  Raceway made it on the CarreraUSA YouTube Feed</a>
-									</li>
-											<li>
-					<a href="../how-to-make-dave-beaties-weathered-signs/">How to make Dave Beatie&#8217;s Weathered Signs</a>
-									</li>
-											<li>
-					<a href="../scale-guardrails-on-larrys-san-marino-road-circuit/">Scale Guardrails on Larry&#8217;s San Marino Road circuit</a>
-									</li>
-											<li>
-					<a href="../scenic-hay-bales/">Scenic Hay Bales</a>
-									</li>
-					</ul>
-
-		</div><div id="linkcat-35" class="widget widget_links"><h3>Custom Track Builders</h3>
-	<ul class='xoxo blogroll'>
-<li><a href="http://www.oldslotracer.com" title="Routed Tracks from around the World!">Old Slot Racer</a></li>
-<li><a href="http://www.slotmods.com" title="Custom CNC Routed Tracks">Slot Mods</a></li>
-<li><a href="http://www.slotworkshop.com/" title="Modular Slot Car Tracks">Slot Workshop</a></li>
-
-	</ul>
-</div>
-<div id="linkcat-2" class="widget widget_links"><h3>Links</h3>
-	<ul class='xoxo blogroll'>
-<li><a href="http://rmodelshoslot.jimdo.com/" title="Amazing HO Scale Resin Bodies from Japan">+R Models</a></li>
-<li><a href="http://wlf1ring.blogspot.com/" title="An Amazing AC2Car Track!">White Lake F1 Ring</a></li>
-
-	</ul>
-</div>
-<div id="linkcat-8" class="widget widget_links"><h3>Shops</h3>
-	<ul class='xoxo blogroll'>
-<li><a href="http://www.fantasyworldhobbies.com">Fantasy World Hobbies</a></li>
-<li><a href="http://www.penelopepitlane.co.uk/" title="Wonderful Resin Slot Car Models">Penelope Pitlane</a></li>
-<li><a href="http://www.professormotor.com">Professor Motor</a></li>
-
-	</ul>
-</div>
-<div id="tag_cloud-2" class="widget widget_tag_cloud"><h3>Tags</h3><div class="tagcloud"><a href="../tag/accessibility/" class="tag-cloud-link tag-link-18 tag-link-position-1" style="font-size: 8pt;" aria-label="Accessibility (1 item)">Accessibility</a>
-<a href="../tag/car-detection/" class="tag-cloud-link tag-link-14 tag-link-position-2" style="font-size: 12.581818181818pt;" aria-label="Car Detection (2 items)">Car Detection</a>
-<a href="../tag/desiger/" class="tag-cloud-link tag-link-24 tag-link-position-3" style="font-size: 12.581818181818pt;" aria-label="Desiger (2 items)">Desiger</a>
-<a href="../tag/design/" class="tag-cloud-link tag-link-23 tag-link-position-4" style="font-size: 12.581818181818pt;" aria-label="Design (2 items)">Design</a>
-<a href="../tag/faq/" class="tag-cloud-link tag-link-37 tag-link-position-5" style="font-size: 22pt;" aria-label="FAQ (6 items)">FAQ</a>
-<a href="../tag/font-size/" class="tag-cloud-link tag-link-17 tag-link-position-6" style="font-size: 8pt;" aria-label="Font Size (1 item)">Font Size</a>
-<a href="../tag/hay-bales/" class="tag-cloud-link tag-link-33 tag-link-position-7" style="font-size: 8pt;" aria-label="Hay Bales (1 item)">Hay Bales</a>
-<a href="../tag/james/" class="tag-cloud-link tag-link-22 tag-link-position-8" style="font-size: 8pt;" aria-label="James (1 item)">James</a>
-<a href="../tag/lane-changing/" class="tag-cloud-link tag-link-38 tag-link-position-9" style="font-size: 8pt;" aria-label="Lane Changing (1 item)">Lane Changing</a>
-<a href="../tag/lanes/" class="tag-cloud-link tag-link-26 tag-link-position-10" style="font-size: 12.581818181818pt;" aria-label="Lanes (2 items)">Lanes</a>
-<a href="../tag/lane-spacing/" class="tag-cloud-link tag-link-25 tag-link-position-11" style="font-size: 12.581818181818pt;" aria-label="Lane Spacing (2 items)">Lane Spacing</a>
-<a href="../tag/lap-timing/" class="tag-cloud-link tag-link-15 tag-link-position-12" style="font-size: 8pt;" aria-label="Lap Timing (1 item)">Lap Timing</a>
-<a href="../tag/legends/" class="tag-cloud-link tag-link-10 tag-link-position-13" style="font-size: 8pt;" aria-label="Legends (1 item)">Legends</a>
-<a href="../tag/lionel-zw/" class="tag-cloud-link tag-link-28 tag-link-position-14" style="font-size: 8pt;" aria-label="Lionel ZW (1 item)">Lionel ZW</a>
-<a href="../tag/marshall/" class="tag-cloud-link tag-link-11 tag-link-position-15" style="font-size: 8pt;" aria-label="Marshall (1 item)">Marshall</a>
-<a href="../tag/new-site/" class="tag-cloud-link tag-link-20 tag-link-position-16" style="font-size: 8pt;" aria-label="New Site (1 item)">New Site</a>
-<a href="../tag/new-theme/" class="tag-cloud-link tag-link-19 tag-link-position-17" style="font-size: 8pt;" aria-label="New Theme (1 item)">New Theme</a>
-<a href="../tag/power-supplies/" class="tag-cloud-link tag-link-12 tag-link-position-18" style="font-size: 12.581818181818pt;" aria-label="Power Supplies (2 items)">Power Supplies</a>
-<a href="../tag/scale-guard-rails/" class="tag-cloud-link tag-link-34 tag-link-position-19" style="font-size: 8pt;" aria-label="scale guard rails (1 item)">scale guard rails</a>
-<a href="../tag/scenery/" class="tag-cloud-link tag-link-39 tag-link-position-20" style="font-size: 8pt;" aria-label="Scenery (1 item)">Scenery</a>
-<a href="../tag/site-update/" class="tag-cloud-link tag-link-21 tag-link-position-21" style="font-size: 8pt;" aria-label="Site Update (1 item)">Site Update</a>
-<a href="../tag/slot-pattern/" class="tag-cloud-link tag-link-27 tag-link-position-22" style="font-size: 12.581818181818pt;" aria-label="Slot Pattern (2 items)">Slot Pattern</a>
-<a href="../tag/squeeze-section/" class="tag-cloud-link tag-link-16 tag-link-position-23" style="font-size: 12.581818181818pt;" aria-label="Squeeze Section (2 items)">Squeeze Section</a>
-<a href="../tag/terminals/" class="tag-cloud-link tag-link-29 tag-link-position-24" style="font-size: 8pt;" aria-label="terminals (1 item)">terminals</a>
-<a href="../tag/trackbuilders-track/" class="tag-cloud-link tag-link-31 tag-link-position-25" style="font-size: 12.581818181818pt;" aria-label="Trackbuilder&#039;s Track (2 items)">Trackbuilder&#039;s Track</a>
-<a href="../tag/transformer/" class="tag-cloud-link tag-link-13 tag-link-position-26" style="font-size: 12.581818181818pt;" aria-label="Transformer (2 items)">Transformer</a></div>
-</div></div>
-<!-- sidebar north END -->
-
-<div id="centersidebar">
-
-	<!-- sidebar east START -->
-	<div id="eastsidebar" class="sidebar">
-	
-		<!-- categories -->
-		<div class="widget widget_categories">
-			<h3>Categories</h3>
-			<ul>
-					<li class="cat-item cat-item-3"><a href="../category/electronics/">Electronics</a>
-</li>
-	<li class="cat-item cat-item-4"><a href="../category/faq/">FAQ</a>
-</li>
-	<li class="cat-item cat-item-5"><a href="../category/lane-changing/">Lane Changing</a>
-</li>
-	<li class="cat-item cat-item-6"><a href="../category/scenery/">Scenery</a>
-</li>
-	<li class="cat-item cat-item-9"><a href="../category/site-information/">Site Information</a>
-</li>
-	<li class="cat-item cat-item-7"><a href="../category/track-building/">Track Building</a>
-</li>
-	<li class="cat-item cat-item-36"><a href="../category/videos/">Videos</a>
-</li>
-			</ul>
-		</div>
-
-		</div>
-	<!-- sidebar east END -->
-
-	<!-- sidebar west START -->
-	<div id="westsidebar" class="sidebar">
-	
-		<!-- blogroll -->
-		<div class="widget widget_links">
-			<h3>Blogroll</h3>
-			<ul>
-				<li><a href="http://rmodelshoslot.jimdo.com/" title="Amazing HO Scale Resin Bodies from Japan">+R Models</a></li>
-<li><a href="http://www.fantasyworldhobbies.com">Fantasy World Hobbies</a></li>
-<li><a href="http://www.oldslotracer.com" title="Routed Tracks from around the World!">Old Slot Racer</a></li>
-<li><a href="http://www.penelopepitlane.co.uk/" title="Wonderful Resin Slot Car Models">Penelope Pitlane</a></li>
-<li><a href="http://www.professormotor.com">Professor Motor</a></li>
-<li><a href="http://www.slotmods.com" title="Custom CNC Routed Tracks">Slot Mods</a></li>
-<li><a href="http://www.slotworkshop.com/" title="Modular Slot Car Tracks">Slot Workshop</a></li>
-<li><a href="http://wlf1ring.blogspot.com/" title="An Amazing AC2Car Track!">White Lake F1 Ring</a></li>
-			</ul>
-		</div>
-
-		</div>
-	<!-- sidebar west END -->
-	<div class="fixed"></div>
-</div>
-
-<!-- sidebar south START -->
-<div id="southsidebar" class="sidebar">
-
-	<!-- archives -->
-	<div class="widget">
-		<h3>Archives</h3>
-					<ul>
-					<li><a href='../2013/05/'>May 2013</a></li>
-	<li><a href='../2010/06/'>June 2010</a></li>
-	<li><a href='../2009/05/'>May 2009</a></li>
-	<li><a href='../2009/04/'>April 2009</a></li>
-			</ul>
-			</div>
-
-	
-
-</div>
-<!-- sidebar south END -->
-
-</div>
-<!-- sidebar END -->
-	<div class="fixed"></div>
-</div>
-<!-- content END -->
-
-<!-- footer START -->
-<div id="footer">
-	<a id="gotop" href="#" onclick="MGJS.goTop();return false;">Top</a>
-
-	<div id="copyright">
-		Copyright &copy; 2009-2022 	</div>
-	<div id="themeinfo">
-		Theme by <a href="http://www.neoease.com/">NeoEase</a>. Valid <a href="http://validator.w3.org/check?uri=referer">XHTML 1.1</a> and <a href="http://jigsaw.w3.org/css-validator/check/referer?profile=css3">CSS 3</a>.	</div>
-</div>
-<!-- footer END -->
-
-</div>
-<!-- container END -->
-</div>
-<!-- wrap END -->
-
-
-
-
-
+<figure class="wide"><a href="../blog/wp-content/uploads/2009/03/modernpitentry.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/modernpitentry.jpg" width="640" height="480" alt="Modern pit lane entry with cars on the main track" loading="lazy"></a></figure>
+<figure class="wide"><a href="../blog/wp-content/uploads/2009/03/2008_0724slotcarpics0002.jpg" data-zoom><img src="../blog/wp-content/uploads/2009/03/2008_0724slotcarpics0002.jpg" width="640" height="480" alt="Pit lane and grandstands on the White Lake Formula 1 Ring" loading="lazy"></a></figure>
+</div><nav aria-label="On this page"><b>On this page</b><a href="#a-slot-switching-primer">A slot switching primer</a><a href="#chicane-or-hairpin-turn">Chicane or Hairpin turn</a><a href="#lane-changing">Lane Changing</a><a href="#pit-lane-entering">Pit Lane entering</a></nav></div>
+</main>
+<footer class="bottom"><div class="wrap">
+<p>AC2Car.org, the home of AC2Car racing</p>
+<nav aria-label="More"><a href="../testimonials/">Testimonials</a><a href="../contact-us/">Contact</a><a href="../search/">Search</a><a href="../feed.xml">RSS</a><a href="https://github.com/racerx/AC2Car">GitHub</a></nav>
+</div></footer>
 </body>
 </html>
