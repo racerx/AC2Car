@@ -190,10 +190,10 @@ def size(f):
 plans = "".join(f'<li><a href="{UP}{f}.pdf">{t}<span>PDF, {size(f)}</span></a></li>' for f, t in PLANS)
 recent = "".join(f'<li><a href="@/{p["slug"]}/">{esc(p["title"])}</a><p>{day(p["date"])}</p></li>' for p in posts[:4])
 FREEP = "https://www.freep.com/picture-gallery/news/local/michigan/detroit/2022/03/31/dearborn-man-has-one-largest-slot-car-tracks-country/7208230001/"
-write("", "AC2Car: a system for realistic racing with passing for scale models", f'''
+write("", "AC2Car: A system for realistic racing with passing for scale models", f'''
 <div class="tracks">{strip}</div>
 <div class="lead"><div class="wrap">
-<h1>A system for realistic racing with passing for scale models</h1>
+<h1>AC2Car: A system for realistic racing with passing for scale models</h1>
 <div class="rails" aria-hidden="true"></div>
 <p>AC2Car doubles the number of regular slot cars you can race on a home track, each with its own controller. You can build it yourself at home, with a bit of ingenuity and very little expense.</p>
 <div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a><a class="button line" href="#plans">Get the plans</a></div>
