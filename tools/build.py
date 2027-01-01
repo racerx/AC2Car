@@ -18,8 +18,10 @@ shutil.copytree("site/static", OUT)
 open(f"{OUT}/{MARK}", "w").close()
 open(f"{OUT}/.nojekyll", "w").close()   # keep files whose names start with "_"
 
-NAV = [("detailed-information/", "How It Works"), ("track-building/", "Track Building"), ("lane-changing/", "Lane Changing"),
-       ("electrical/", "Electrical"), ("gallery/", "Our Tracks"), ("posts/", "Blog")]
+NAV = [("detailed-information/", "How It Works"), ("build/", "Build a Track"), ("gallery/", "Our Tracks"),
+       ("questions/", "Questions"), ("posts/", "Blog")]
+# the detailed building guides, in reading order; they sit under "Build a Track"
+GUIDES = [("electrical/", "Electrical"), ("track-building/", "Track Building"), ("lane-changing/", "Lane Changing")]
 esc = lambda s: html.escape(s, quote=True)
 
 def read(path):
@@ -39,7 +41,7 @@ def day(iso):
 urls = []
 def write(url, title, content, desc="", head="", index=True):
     """url is '' for home or 'folder/'. '@/' in content means the site root."""
-    current = next((u for u, _ in NAV if url.startswith(u)), "posts/" if head == "post" else None)
+    current = "build/" if url in dict(GUIDES) else next((u for u, _ in NAV if url.startswith(u)), "posts/" if head == "post" else None)
     nav = "".join(f'<a href="@/{u}"{" aria-current=page" if u == current else ""}>{n}</a>' for u, n in NAV)
     robots = "" if index else '<meta name="robots" content="noindex">'
     doc = f'''<!DOCTYPE html>
@@ -89,11 +91,15 @@ posts = sorted(map(read, glob.glob("site/content/posts/*.html")), key=lambda p: 
 galleries = json.load(open("site/content/galleries.json", encoding="utf-8"))
 search = []
 
+def guide_nav(url):
+    if url not in dict(GUIDES): return ""
+    return 'Part of <a href="@/build/">Build a track</a>. Guides: ' + ", ".join(
+        f"<b>{n}</b>" if u == url else f'<a href="@/{u}">{n}</a>' for u, n in GUIDES)
+
 # ---------- information pages ----------
-NAMES = {"detailed-information": "How It Works"}
 for slug, p in pages.items():
-    if slug == "about": continue
-    title, body, n = NAMES.get(slug, p["title"]), p["body"], 0
+    if slug in ("about", "detailed-information"): continue   # both are used inside other pages
+    title, body = p["title"], p["body"]
     heads = []
     def anchor(m):
         key = re.sub(r"[^a-z0-9]+", "-", plain(m[1]).lower()).strip("-")
@@ -104,7 +110,7 @@ for slug, p in pages.items():
     if len(heads) > 3:
         toc = '<nav aria-label="On this page"><b>On this page</b>' + "".join(f'<a href="#{k}">{esc(t)}</a>' for k, t in heads) + "</nav>"
     text = plain(re.sub(r"<figure.*?</figure>", "", p["body"], flags=re.S))
-    write(f"{slug}/", f"{title} | AC2Car", titlebar(title) +
+    write(f"{slug}/", f"{title} | AC2Car", titlebar(title, guide_nav(f"{slug}/")) +
           f'<div class="wrap page{" toc" if toc else ""}"><div class="prose">{body}</div>{toc}</div>', p.get("description") or clip(text))
     search.append({"url": f"{slug}/", "title": title, "text": text})
 
@@ -134,18 +140,36 @@ for p in posts:
     search.append({"url": p["slug"] + "/", "title": p["title"], "text": text})
 
 # ---------- galleries ----------
-def tile(g):
-    return (f'<a href="@/gallery/{g["slug"]}/"><img src="@/photos/{g["slug"]}/{g["cover"]}.webp" alt="" width="640" height="427" loading="lazy">'
-            f'<b>{esc(g["title"])}</b><span>{len(g["photos"])} photos</span></a>')
-write("gallery/", "Our Tracks | AC2Car", titlebar("Our Tracks", "Each one has a story about what inspired us to make it.") +
-      '<div class="wrap page"><div class="tiles">' + "".join(map(tile, galleries)) + "</div></div>", "Photos and stories from three AC2Car tracks.")
-for g in galleries:
-    base = f'@/photos/{g["slug"]}/'
-    pics = "".join(f'<a href="{base}{n}.webp" data-zoom><img src="{base}{n}-s.webp" alt="{esc(g["title"])}, photo {i}" width="{w}" height="{h}" loading="lazy"></a>'
-                   for i, (n, w, h) in enumerate(g["photos"], 1))
+FACT = {"jimmys-northline-raceway": "Runs 8 cars", "daves-legends-international-raceway": "Runs 6 cars", "james-white-lake-formula-1-ring": "Four lanes, 140 feet each"}
+def facts(g):
+    return '<dl class="facts">' + "".join(f"<div><dt>{esc(t)}</dt><dd>{esc(n)}</dd></div>" for n, t in g["facts"]) + "</dl>"
+def corners(g):
+    return '<ul class="corners">' + "".join(f"<li>{esc(c)}</li>" for c in g["corners"]) + "</ul>"
+rows = "".join(f'''<section class="track"><a class="pic" href="@/gallery/{g["slug"]}/" tabindex="-1" aria-hidden="true"><img src="@/photos/{g["slug"]}/{g["cover"]}.webp" alt="" width="640" height="427"></a>
+<div><h2><a href="@/gallery/{g["slug"]}/">{esc(g["title"])}</a></h2>{facts(g)}<p>{esc(clip(g["story"][0], 230))}</p><p><a href="@/gallery/{g["slug"]}/">See {len(g["photos"])} photos and read the story</a></p></div></section>''' for g in galleries)
+write("gallery/", "Our Tracks | AC2Car", '<div class="lead slim"><div class="wrap"><h1>Our tracks</h1><p>Three home tracks built with AC2Car, full of corners borrowed from real circuits.</p></div></div>'
+      f'<div class="wrap tracklist">{rows}</div>', "Photos and stories from three AC2Car tracks.")
+for k, g in enumerate(galleries):
+    base, size_of, i = f'@/photos/{g["slug"]}/', {n: (w, h) for n, w, h in g["photos"]}, 0
+    assert sorted(size_of) == sorted(n for _, names in g["groups"] for n in names), f'{g["slug"]}: each photo must be in one group'
+    album = ""
+    for title, names in g["groups"]:
+        pics = ""
+        for n in names:
+            i += 1
+            w, h = size_of[n]
+            pics += (f'<a href="{base}{n}.webp" data-zoom="{esc(title)}" style="--r:{w/h:.3f}"><img src="{base}{n}-s.webp" srcset="{base}{n}-s.webp {min(400, round(400*w/h)) if w >= h else 300}w, {base}{n}.webp {w}w" '
+                     f'sizes="(max-width:44rem) 50vw, 24rem" alt="{esc(g["title"])}: {esc(title.lower())}, photo {i}" width="{w}" height="{h}" loading="lazy"></a>')
+        album += f"<h3>{esc(title)}</h3><div class=rows>{pics}</div>"
     story = "".join(f"<p>{esc(p)}</p>" for p in g["story"])
-    write(f'gallery/{g["slug"]}/', f'{g["title"]} | AC2Car', titlebar(esc(g["title"]), f'{len(g["photos"])} photos. <a href="#story">Read the story of the track</a>') +
-          f'<div class="wrap page"><div><div class="photos">{pics}</div><div class="prose story" id="story"><h2>The story of the track</h2>{story}</div></div></div>', clip(g["story"][0]))
+    pw, ph = size_of[g["plan"]]
+    others = "".join(f'<a href="@/gallery/{o["slug"]}/"><img src="@/photos/{o["slug"]}/{o["cover"]}.webp" alt="" width="640" height="427" loading="lazy"><span>{esc(o["title"])}<small>{FACT[o["slug"]]}</small></span></a>' for o in galleries if o is not g)
+    write(f'gallery/{g["slug"]}/', f'{g["title"]} | AC2Car', f'''<div class="hero"><img src="{base}{g["cover"]}.webp" alt="" width="{size_of[g["cover"]][0]}" height="{size_of[g["cover"]][1]}">
+<div><h1>{esc(g["title"])}</h1>{facts(g)}<div class="buttons"><a class="button" href="#photos">See {len(g["photos"])} photos</a><a class="button line" href="#story">Read the story</a></div></div></div>
+<section class="band white" id="story"><div class="wrap story"><div class="prose"><h2>The story of the track</h2>{story}</div>
+<aside><h3>Corners to look for</h3>{corners(g)}<a href="{base}{g["plan"]}.webp"><img src="{base}{g["plan"]}.webp" alt="The layout of {esc(g["title"])}" width="{pw}" height="{ph}" loading="lazy"></a></aside></div></section>
+<section class="band dark" id="photos"><div class="wrap wide"><h2>Photos</h2>{album}</div></section>
+<div class="tracks pair">{others}</div>''', clip(g["story"][0]))
     search.append({"url": f'gallery/{g["slug"]}/', "title": g["title"], "text": " ".join(g["story"])})
 
 # ---------- home ----------
@@ -159,17 +183,48 @@ def road(y, inches, slots, label):
         out.append(f'<path d="M0 {c-3}H560M0 {c+3}H560" stroke="#d98a55" stroke-width="3.4"/><path d="M0 {c}H560" stroke="#000" stroke-width="2"/>')
     out.append(f'<text x="0" y="{y-12}" fill="currentColor" font-size="22" font-weight="600">{label}</text>')
     return "".join(out)
-s1 = [1.5625, 2.5625, 5.4375, 6.4375]          # 1 1/2 edge, 7/8 between slots, 2 3/4 to pass
+def slots(n):
+    """Slot centers in inches for a 1/32 road with n slots, from Drawing 1."""
+    one = [1.5 + 0.0625 + i for i in range(n // 2)]            # 1/8 slot + 7/8 gap = 1 inch apart
+    width = 2 * 1.5 + 2.75 + n * 0.125 + (n - 2) * 0.875
+    return width, one + [width - x for x in reversed(one)]
 s2 = [2.125 + 3.25 * i for i in range(4)]
 diagram = ('<svg class="scale" viewBox="0 0 560 420" role="img" aria-label="Two strips of track at the same scale. AC2Car is 8 inches wide, a conventional track is 14 inches wide.">'
-           + road(34, 8, s1, "AC2Car: 8 inches") + road(204, 14, s2, "Conventional: 14 to 16 inches") + "</svg>")
-FACT = {"jimmys-northline-raceway": "Runs 8 cars", "daves-legends-international-raceway": "Runs 6 cars", "james-white-lake-formula-1-ring": "Four lanes, 140 feet each"}
+           + road(34, 8, slots(4)[1], "AC2Car: 8 inches") + road(204, 14, s2, "Conventional: 14 to 16 inches") + "</svg>")
+y, strips = 34, ""
+for n in (4, 6, 8):
+    w, c = slots(n)
+    strips += road(y, w, c, f"{n} cars: {w:g} inches")
+    y += w * 15 + 52
+roads = f'<svg class="scale" viewBox="0 0 560 {y-50:g}" role="img" aria-label="Roads for 4, 6 and 8 cars at the same scale. Each has two groups of slots with a passing gap in the middle.">{strips}</svg>'
+
+def wave():
+    """Two swings of AC: the upper half powers car A, the lower half car B."""
+    import math
+    pts = [(40 + i * 2.4, 150 - 95 * math.sin(i / 200 * 4 * math.pi)) for i in range(201)]
+    line = lambda ps: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in ps)
+    out = '<path d="M40 150H520" stroke="#8b8f92" stroke-width="2"/>'
+    for k in range(4):
+        half = pts[k * 50:k * 50 + 51]
+        out += f'<path d="{line(half)}Z" fill="{("#ee6c1f", "#2b7fa8")[k % 2]}"/>'
+    out += f'<path d="{line(pts)}" fill="none" stroke="currentColor" stroke-width="3"/>'
+    out += '<g font-size="22" font-weight="600"><text x="100" y="38" text-anchor="middle" fill="#a8430a">Car A</text><text x="220" y="280" text-anchor="middle" fill="#1f6486">Car B</text><text x="340" y="38" text-anchor="middle" fill="#a8430a">Car A</text><text x="460" y="280" text-anchor="middle" fill="#1f6486">Car B</text></g>'
+    return f'<svg class="scale" viewBox="20 10 520 285" role="img" aria-label="A wave of alternating current. The upper halves power car A and the lower halves power car B.">{out}</svg>'
+
+def loop():
+    """One lane seen from above: two slots around the track that meet before the lane changer."""
+    outer = "M330 326H440A110 133 0 0 0 440 60H120A110 133 0 0 0 120 326H170C190 326 195 300 215 300H270C300 300 300 326 330 326Z"
+    inner = "M330 274H440A58 81 0 0 0 440 112H120A58 81 0 0 0 120 274H170C190 274 195 300 215 300H270C300 300 300 274 330 274Z"
+    both = lambda c, w: f'<path d="{outer}" fill="none" stroke="{c}" stroke-width="{w}"/><path d="{inner}" fill="none" stroke="{c}" stroke-width="{w}"/>'
+    car = lambda fill, path, d, name: (f'<g><rect x="-17" y="-9" width="34" height="18" rx="5" fill="{fill}"/><rect x="-6" y="-7" width="11" height="14" rx="3" fill="#fff" opacity=".75"/>'
+                                       f'<animateMotion dur="{d}" repeatCount="indefinite" rotate="auto" path="{path}"/></g>')
+    road_ = '<path d="M120 86H440A84 107 0 0 1 440 300H120A84 107 0 0 1 120 86Z" fill="none" stroke="#3a3d40" stroke-width="92"/>'
+    return ('<svg class="scale loop" viewBox="-30 20 620 375" role="img" aria-label="A lane with two slots, one on the outside of the road and one on the inside. They join at the lane changer, where each driver picks a side.">'
+            + road_ + both("#d98a55", 9) + both("#000", 3) + '<circle cx="270" cy="300" r="9" fill="#fff" stroke="#ee6c1f" stroke-width="5"/>'
+            + car("#ee6c1f", outer, "9s", "A") + car("#4aa8d4", inner, "8s", "B")
+            + '<g font-size="21" font-weight="600" fill="currentColor" text-anchor="middle"><text x="280" y="186">Inside or outside?</text><text x="280" y="212">You pick every lap</text><text x="270" y="384">Lane changer</text></g></svg>')
+
 strip = "".join(f'<a href="@/gallery/{g["slug"]}/"><img src="@/photos/{g["slug"]}/{g["cover"]}.webp" alt="" width="640" height="427"><span>{esc(g["title"])}<small>{FACT[g["slug"]]}</small></span></a>' for g in galleries)
-TOPICS = [("detailed-information/", "d1.jpg", "How It Works", "Twice the cars, a narrower road and longer laps."),
-          ("track-building/", "two.jpg", "Track Building", "Slot spacing, turns, banking and the router base."),
-          ("lane-changing/", "jimmylanechangeredo.jpg", "Lane Changing", "Three kinds of lane changer you can make at home."),
-          ("electrical/", "dave-porsche.jpg", "Electrical", "The circuit, the transformer, the diodes and the schematics.")]
-topics = "".join(f'<a href="@/{u}"><img src="@/images/{i}" alt="" loading="lazy"><b>{t}</b><span>{d}</span></a>' for u, i, t, d in TOPICS)
 PLANS = [("track-wiring", "Track wiring"), ("car-wiring", "Car wiring"), ("slot-spacing", "Slot spacing, drawing 1"),
          ("router-base", "Router base, drawing 2"), ("vertical-lane-changers", "Vertical lane changers"), ("lap-counter", "Lap counter")]
 def size(f):
@@ -186,16 +241,19 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 <div class="rails" aria-hidden="true"></div>
 <div class="wrap">
 <p>AC2Car doubles the number of regular slot cars you can race on a home track, each with its own controller. You can build it yourself at home, with a bit of ingenuity and very little expense.</p>
-<div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a><a class="button line" href="#plans">Get the plans</a></div>
+<div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a><a class="button line" href="@/build/">Build a track</a></div>
 </div></div>
-<section class="band white"><div class="wrap two">
-<div><h2>Nearly twice the track in the same space</h2>
-<p>Both of these tracks run four 1/32 scale cars, and both are drawn to the same scale.</p>
-<p>AC2Car groups its slots on either side of the road and leaves 2¾ inches in the middle for passing. The narrower road leaves room for almost double the length of track in the same floor space.</p>
-<p><a href="@/track-building/">Work out your slot spacing</a></p></div>
-{diagram}
-</div></section>
-<section class="band"><div class="wrap"><h2>Build your own</h2><div class="tiles">{topics}</div></div></section>
+<section class="band white"><div class="wrap"><h2>How it works</h2><div class="three">
+<div>{wave()}<h3>Two drivers share a lane</h3><p>A train transformer and a few diodes give each car its own half of the power. You don’t need digital cars.</p></div>
+<div>{loop()}<h3>Pick your side every lap</h3><p>Press a button at the lane changer to take the inside, or stay outside. That is how you pass.</p></div>
+<div>{diagram}<h3>Fit almost twice the track</h3><p>The narrower road leaves room for almost double the length of track in the same space.</p></div>
+</div><p class="more"><a href="@/detailed-information/">Read the full explanation, with a comparison table</a></p></div></section>
+<section class="band"><div class="wrap"><h2>Where to start</h2><div class="tiles start">
+<a href="@/detailed-information/"><img src="@/images/d1.jpg" alt="" loading="lazy"><b>I’m new to this</b><span>What AC2Car is, how it compares and what it’s like to drive.</span></a>
+<a href="@/build/"><img src="@/images/two.jpg" alt="" loading="lazy"><b>I want to build one</b><span>A parts list, six steps and all the plans.</span></a>
+<a href="@/gallery/"><img src="@/photos/james-white-lake-formula-1-ring/march2009-overview-lr.webp" alt="" loading="lazy"><b>Show me the tracks</b><span>Photos and stories from three home tracks.</span></a>
+<a href="@/questions/"><img src="@/images/dave-porsche.jpg" alt="" loading="lazy"><b>I have a question</b><span>Cars, transformers, controllers and racing.</span></a>
+</div></div></section>
 <section class="band white" id="plans"><div class="wrap"><h2>Plans and schematics</h2><ul class="plans">{plans}</ul></div></section>
 <section class="band dark"><div class="wrap two">
 <div><h2>A day with Jimmy Attard</h2><p>A short documentary about Jimmy’s Northline Raceway.</p><p><a href="{FREEP}">See Jimmy’s track in the Detroit Free Press</a></p></div>
@@ -205,6 +263,14 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 <section class="band dark"><div class="wrap"><blockquote>“AC2Car is VERY fun! It is like every one of my cars is a new car to learn to drive on this track.”<footer>Rob. <a href="@/testimonials/">Read more from drivers</a></footer></blockquote></div></section>
 <section class="band"><div class="wrap"><h2>From the blog</h2><ul class="list">{recent}</ul><p><a href="@/posts/">All posts</a></p></div></section>
 ''', "A system for realistic racing with passing for scale models. Plans, schematics and track building advice for home racers.")
+GUIDE = [("how-it-works", "detailed-information/", "How AC2Car works", "Two drivers share each lane with their own controllers, and every lane has two ways around the track. See how AC2Car works and how it compares."),
+         ("build", "build/", "Build a track", "What you need to try AC2Car, six steps to a finished track, slot spacing, and all the plans and schematics."),
+         ("questions", "questions/", "Questions", "Short answers about AC2Car cars, transformers, controllers, racing and building.")]
+parts = {"wave": wave(), "loop": loop(), "roads": roads, "plans": plans, "original": re.sub(r"<(/?)h2>", r"<\1h3>", pages["detailed-information"]["body"])}
+for name, url, title, desc in GUIDE:
+    body = re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m[1]], open(f"site/content/guide/{name}.html", encoding="utf-8").read())
+    write(url, f"{title} | AC2Car", body, desc)
+    search.append({"url": url, "title": title, "text": plain(re.sub(r"<(svg|figure).*?</\1>", "", body, flags=re.S))})
 search.append({"url": "", "title": "Home", "text": plain(pages["about"]["body"])})
 
 # old ?p= and ?page_id= links arrive at the home page

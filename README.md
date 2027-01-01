@@ -5,6 +5,8 @@ The website for the AC2Car slot car system: https://ac2car.com
 | Folder | What's in it |
 | --- | --- |
 | `site/content/pages` | The information pages |
+| `site/content/guide` | How It Works, Build a Track and Questions |
+| `site/content/galleries.json` | The track stories, and which photos go in which group |
 | `site/content/posts` | The blog posts |
 | `site/static/plans` | Plans and schematics (PDF), each with a small picture |
 | `site/static/images` | Pictures used in pages and posts |
