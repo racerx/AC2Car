@@ -54,6 +54,7 @@ def write(url, title, content, desc="", head="", index=True):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">{robots}
 <link rel="canonical" href="{SITE}/{url}">
