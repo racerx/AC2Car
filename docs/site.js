@@ -46,6 +46,71 @@
     box.addEventListener("close", function () { links[at].focus(); });
   }
 
+  // moving drawings: run only while on screen, with a pause button, and wait for Play if the visitor prefers less motion
+  var play = function (drawing, button, draw, time) {
+    var last = null, seen = true, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var tick = function (now) {
+      if (!playing || !seen) { last = null; return; }
+      if (last !== null) time += Math.min(now - last, 100);
+      last = now; draw(time); requestAnimationFrame(tick);
+    };
+    var label = function () { button.textContent = playing ? "Pause" : "Play"; };
+    button.hidden = false; label();
+    button.addEventListener("click", function () { playing = !playing; label(); if (playing && last === null) requestAnimationFrame(tick); });
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) {
+      var was = seen; seen = e[e.length - 1].isIntersecting;
+      if (seen && !was && playing && last === null) requestAnimationFrame(tick);
+    }).observe(drawing);
+    if (playing) requestAnimationFrame(tick);
+  };
+
+  // the AC wave from the transformer, past two triggers, to the cars in one lane (drawn by tools/powerpath.py)
+  document.querySelectorAll(".power").forEach(function (power) {
+    var LONG = +power.getAttribute("data-wave"), HIGH = +power.getAttribute("data-height"), shapes = [];
+    var slot = power.getAttribute("data-slot").split(" ").map(function (p) { return p.split(",").map(Number); }), n = slot.length, start = +power.getAttribute("data-start");
+    var LOOP = 13000, pulls = { a: [500, 9000], b: [2700, 11200] }, say = power.parentNode.querySelector(".call p");
+    power.querySelectorAll(".wave").forEach(function (g) {
+      var wire = g.getAttribute("data-wire").split(" ").map(function (p) { return p.split(",").map(Number); });
+      var back = wire.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).reverse().join("L");
+      g.querySelectorAll("path").forEach(function (path) { shapes.push({ path: path, side: +path.getAttribute("data-side"), who: path.getAttribute("data-who"), wire: wire, back: back }); });
+    });
+    var round = shapes[shapes.length - 1].wire, turn = (round[round.length - 1][4] - start) / n;   // how far the wave moves on at each step of the slot
+    var ease = function (x) { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    var pull = function (who, t) { return ease((t - pulls[who][0]) / 350) - ease((t - pulls[who][1]) / 350); };
+    // how far each car has gone: it speeds up and coasts a little after the trigger moves
+    var gone = {};
+    Object.keys(pulls).forEach(function (who) {
+      gone[who] = [0];
+      for (var i = 0; i < LOOP / 20; i++) { var t = i * 20; gone[who].push(gone[who][i] + (ease((t - pulls[who][0]) / 900) - ease((t - pulls[who][1]) / 900))); }
+    });
+    var SPEED = n / gone.a[LOOP / 20];          // each car does one lap in every loop
+    var half = function (side, time, s) { return Math.max(0, side * Math.sin(2 * Math.PI * (time / 1000 - s / LONG))); };
+    power.drawAt = function (time) {
+      var t = time % LOOP, on = { "": 1, a: pull("a", t), b: pull("b", t) };
+      shapes.forEach(function (s) {
+        var high = HIGH * s.side * on[s.who];
+        s.path.setAttribute("d", high ? "M" + s.wire.map(function (p) {
+          var v = half(s.side, time, p[4]) * high;
+          return (p[0] + p[2] * v).toFixed(1) + " " + (p[1] + p[3] * v).toFixed(1);
+        }).join("L") + "L" + s.back + "Z" : "M0 0");
+      });
+      power.querySelectorAll(".trigger").forEach(function (g) { g.setAttribute("transform", "rotate(" + (46 * on[g.getAttribute("data-who")]).toFixed(1) + " 385 420)"); });
+      power.querySelectorAll(".racer").forEach(function (car) {
+        var who = car.getAttribute("data-who"), i = t / 20, k = Math.floor(i), d = gone[who][k] + (gone[who][k + 1] - gone[who][k]) * (i - k);
+        var x = ((who === "a" ? 0.75 : 0.25) * n + d * SPEED) % n, j = Math.floor(x), f = x - j, p = slot[j], q = slot[(j + 1) % n], a = slot[(j + n - 4) % n], b = slot[(j + 5) % n];
+        var angle = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+        car.setAttribute("transform", "translate(" + (p[0] + (q[0] - p[0]) * f).toFixed(1) + " " + (p[1] + (q[1] - p[1]) * f).toFixed(1) + ") rotate(" + angle.toFixed(1) + ") scale(.82)");
+        car.querySelector("text").setAttribute("transform", "translate(-14 0) rotate(" + (-angle).toFixed(1) + ")");
+        car.querySelector(".glow").setAttribute("opacity", (0.75 * on[who] * half(who === "a" ? 1 : -1, time, start + x * turn)).toFixed(2));
+      });
+      var text = on.a > 0.5 ? (on.b > 0.5 ? "Both drivers pull their triggers, so each car runs on its own half." : "Driver 1A pulls the trigger. Only the orange half flows, and only car 1A moves.")
+        : on.b > 0.5 ? "Driver 1B pulls the trigger. Only the blue half flows, and only car 1B moves." : "Both triggers are released. Nothing flows, and both cars stop.";
+      if (say.textContent !== text) say.textContent = text;
+    };
+    power.drawAt(5000);
+    play(power, power.parentNode.querySelector(".call button"), power.drawAt, 5000);
+  });
+
   // four cars on a small road course (drawn by tools/racetrack.py)
   // Every lap the leader holds up the second car in the driving lane (on the
   // right), and the other two go by in the passing lane. The order changes each lap and is back where it began after four.
@@ -91,21 +156,8 @@
         : order[2] + " reaches the lane changer first. Everyone goes back to the driving lane unless they hold the button.";
       if (say.textContent !== text) say.textContent = text;
     };
-    var time = LAP * 0.1, last = null, seen = true, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
-    var tick = function (now) {
-      if (!playing || !seen) { last = null; return; }
-      if (last !== null) time += Math.min(now - last, 100);
-      last = now; draw(time); requestAnimationFrame(tick);
-    };
-    var label = function () { button.textContent = playing ? "Pause" : "Play"; };
-    button.hidden = false; label();
-    button.addEventListener("click", function () { playing = !playing; label(); if (playing && last === null) requestAnimationFrame(tick); });
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) {
-      var was = seen; seen = e[e.length - 1].isIntersecting;
-      if (seen && !was && playing && last === null) requestAnimationFrame(tick);
-    }).observe(race);
     race.drawAt = draw;
-    if (playing) requestAnimationFrame(tick);
+    play(race, button, draw, LAP * 0.1);
   });
 
   // search page

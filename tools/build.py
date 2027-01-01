@@ -6,7 +6,7 @@ Needs only Python 3. Links are relative, so the site works at any address.
 """
 import glob, hashlib, html, json, os, re, shutil, sys
 from datetime import date
-import racetrack
+import powerpath, racetrack
 
 OUT = sys.argv[1]
 SITE = "https://ac2car.com"
@@ -261,7 +261,7 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 GUIDE = [("how-it-works", "detailed-information/", "How AC2Car works", "Two drivers share each slot with their own controllers, and the road has a driving lane and a passing lane. See how AC2Car works and how it compares."),
          ("build", "build/", "Build a track", "What you need to try AC2Car, six steps to a finished track, slot spacing, and all the plans and schematics."),
          ("questions", "questions/", "Questions", "Short answers about AC2Car cars, transformers, controllers, racing and building.")]
-parts = {"wave": wave(), "race": race, "call": racetrack.CALL, "roads": roads, "plans": plans, "original": re.sub(r"<(/?)h2>", r"<\1h3>", pages["detailed-information"]["body"])}
+parts = {"power": powerpath.drawing() + powerpath.CALL, "race": race, "call": racetrack.CALL, "roads": roads, "plans": plans, "original": re.sub(r"<(/?)h2>", r"<\1h3>", pages["detailed-information"]["body"])}
 for name, url, title, desc in GUIDE:
     body = re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m[1]], open(f"site/content/guide/{name}.html", encoding="utf-8").read())
     write(url, f"{title} | AC2Car", body, desc)
