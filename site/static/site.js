@@ -56,7 +56,7 @@
       n = slots[p.getAttribute("data-way")].length;
     });
     race.querySelectorAll(".car").forEach(function (c) { cars[c.getAttribute("data-name")] = c; });
-    var low = race.querySelector(".low"), high = race.querySelector(".high"), say = race.querySelector("p"), button = race.querySelector("button");
+    var low = race.querySelector(".low"), high = race.querySelector(".high"), box = race.closest("section"), say = box.querySelector(".call p"), button = box.querySelector(".call button");
     var over = race.getAttribute("data-over").split(",").map(Number);
     var orders = [["Yellow", "Blue", "Green", "Orange"]];
     for (var k = 0; k < 3; k++) orders.push([orders[k][2], orders[k][0], orders[k][3], orders[k][1]]);
