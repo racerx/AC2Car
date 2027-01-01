@@ -194,7 +194,9 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 <div class="tracks">{strip}</div>
 <div class="lead"><div class="wrap">
 <h1>AC2Car: A system for realistic racing with passing for scale models</h1>
+</div>
 <div class="rails" aria-hidden="true"></div>
+<div class="wrap">
 <p>AC2Car doubles the number of regular slot cars you can race on a home track, each with its own controller. You can build it yourself at home, with a bit of ingenuity and very little expense.</p>
 <div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a><a class="button line" href="#plans">Get the plans</a></div>
 </div></div>
