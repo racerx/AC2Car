@@ -11,7 +11,7 @@
     var box = document.createElement("dialog"), at = 0, x0 = null;
     box.className = "viewer";
     box.setAttribute("aria-label", "Photo viewer");
-    box.innerHTML = '<img alt=""><div><button type="button" data-go="-1">Previous</button><output></output>' +
+    box.innerHTML = '<img alt=""><div class="bar"><button type="button" data-go="-1">Previous</button><output></output>' +
       '<button type="button" data-go="1">Next</button><button type="button" data-close>Close</button></div>';
     document.body.appendChild(box);
     var pic = box.querySelector("img");
@@ -19,7 +19,9 @@
       at = (i + links.length) % links.length;
       pic.src = links[at].href;
       pic.alt = links[at].querySelector("img").alt;
-      box.querySelector("output").textContent = (at + 1) + " of " + links.length;
+      var group = links[at].getAttribute("data-zoom");
+      box.querySelector("output").textContent = (group ? group + ", " : "") + (at + 1) + " of " + links.length;
+      new Image().src = links[(at + 1) % links.length].href;   // have the next one ready
     };
     links.forEach(function (a, i) {
       a.addEventListener("click", function (e) {
@@ -30,7 +32,7 @@
     box.addEventListener("click", function (e) {
       var go = e.target.getAttribute("data-go");
       if (go) show(at + Number(go));
-      else if (e.target !== pic && e.target.tagName !== "OUTPUT") box.close();
+      else if (e.target.hasAttribute("data-close") || e.target === box) box.close();
     });
     box.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight") show(at + 1);
@@ -43,6 +45,10 @@
     });
     box.addEventListener("close", function () { links[at].focus(); });
   }
+
+  // moving diagrams stand still for people who ask for less motion
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches)
+    document.querySelectorAll("svg.loop").forEach(function (s) { s.pauseAnimations(); });
 
   // search page
   var list = document.getElementById("results");
