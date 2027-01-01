@@ -82,7 +82,8 @@
         var ps = slots[car.getAttribute("data-lane") + (left ? "L" : "R")], x = s * n;
         var p = at(ps, x), a = at(ps, x - 2), b = at(ps, x + 2), on = (x + n) % n;
         car.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ") rotate(" + (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(1) + ")");
-        var layer = on > over[0] + 1 && on < over[1] - 1 ? high : low;
+        // go on top before the nose reaches the bridge, and stay there until the tail is off it
+        var layer = on > over[0] - 6 && on < over[1] + 6 ? high : low;
         if (car.parentNode !== layer) layer.appendChild(car);
       });
       var text = u < 0.28 ? order[0] + " and " + order[1] + " go back to the driving lane. " + order[2] + " and " + order[3] + " hold their buttons for the passing lane."

@@ -219,7 +219,7 @@ def wave():
     return f'<svg class="scale" viewBox="20 10 520 285" role="img" aria-label="A wave of alternating current. The upper halves power car A and the lower halves power car B.">{out}</svg>'
 
 strip = "".join(f'<a href="@/gallery/{g["slug"]}/"><img src="@/photos/{g["slug"]}/{g["cover"]}.webp" alt="" width="640" height="427"><span>{esc(g["title"])}<small>{FACT[g["slug"]]}</small></span></a>' for g in galleries)
-PLANS = [("track-wiring", "Track wiring"), ("car-wiring", "Car wiring"), ("slot-spacing", "Slot spacing, drawing 1"),
+PLANS = [("track-wiring", "Track wiring, 2 to 8 cars"), ("car-wiring", "Car wiring"), ("slot-spacing", "Slot spacing, drawing 1"),
          ("router-base", "Router base, drawing 2"), ("vertical-lane-changers", "Vertical lane changers"), ("lap-counter", "Lap counter")]
 def size(f):
     b = os.path.getsize(f"site/static/plans/{f}.pdf")
@@ -235,7 +235,7 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 <div class="rails" aria-hidden="true"></div>
 <div class="wrap">
 <p>AC2Car doubles the number of regular slot cars you can race on a home track, each with its own controller. You can build it yourself at home, with a bit of ingenuity and very little expense.</p>
-<div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a><a class="button line" href="@/build/">Build a track</a></div>
+<div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a></div>
 </div></div>
 <section class="band white"><div class="wrap"><h2>How it works</h2>
 <div class="feature">{race}<div><h3>Pick your lane every lap</h3><p>Cars go back to the driving lane each lap. Hold your button at the lane changer to take the passing lane and get by a slower car.</p>{racetrack.CALL}</div></div>
