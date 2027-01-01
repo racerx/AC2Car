@@ -154,7 +154,7 @@ a[data-zoom]{display:block;cursor:zoom-in}
 .cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem 2.5rem}
 .race{min-width:0}
 .scale text{fill:currentColor}
-.power{overflow-x:auto;margin-top:1.6rem;--wire:#8a8f92}.power svg{display:block;width:100%;min-width:42rem;height:auto}
+.power{overflow-x:auto;margin-top:1.6rem;--wire:#8a8f92}.power svg{display:block;width:100%;min-width:50rem;height:auto}
 .power .names text,.power text{fill:currentColor}
 .power text{font-size:21px;font-weight:600}
 .power .wires path{fill:none;stroke:var(--wire);stroke-width:2.5}

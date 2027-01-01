@@ -66,14 +66,15 @@
 
   // the AC wave from the transformer, past two triggers, to the cars in one lane (drawn by tools/powerpath.py)
   document.querySelectorAll(".power").forEach(function (power) {
-    var LONG = +power.getAttribute("data-wave"), HIGH = +power.getAttribute("data-height"), road = power.getAttribute("data-road").split(",").map(Number), shapes = [];
-    var LOOP = 13000, pulls = { a: [500, 9000], b: [2700, 11200] }, LAP = road[1] - road[0] + 120, say = power.parentNode.querySelector(".call p");
+    var LONG = +power.getAttribute("data-wave"), HIGH = +power.getAttribute("data-height"), shapes = [];
+    var slot = power.getAttribute("data-slot").split(" ").map(function (p) { return p.split(",").map(Number); }), n = slot.length, start = +power.getAttribute("data-start");
+    var LOOP = 13000, pulls = { a: [500, 9000], b: [2700, 11200] }, say = power.parentNode.querySelector(".call p");
     power.querySelectorAll(".wave").forEach(function (g) {
       var wire = g.getAttribute("data-wire").split(" ").map(function (p) { return p.split(",").map(Number); });
       var back = wire.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).reverse().join("L");
       g.querySelectorAll("path").forEach(function (path) { shapes.push({ path: path, side: +path.getAttribute("data-side"), who: path.getAttribute("data-who"), wire: wire, back: back }); });
     });
-    var rail = shapes[shapes.length - 1].wire, railStart = rail[0][4] - rail[0][0];   // how far along the wave is at x = 0
+    var round = shapes[shapes.length - 1].wire, turn = (round[round.length - 1][4] - start) / n;   // how far the wave moves on at each step of the slot
     var ease = function (x) { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
     var pull = function (who, t) { return ease((t - pulls[who][0]) / 350) - ease((t - pulls[who][1]) / 350); };
     // how far each car has gone: it speeds up and coasts a little after the trigger moves
@@ -82,7 +83,7 @@
       gone[who] = [0];
       for (var i = 0; i < LOOP / 20; i++) { var t = i * 20; gone[who].push(gone[who][i] + (ease((t - pulls[who][0]) / 900) - ease((t - pulls[who][1]) / 900))); }
     });
-    var SPEED = LAP / gone.a[LOOP / 20];          // each car covers one length of road in every loop
+    var SPEED = n / gone.a[LOOP / 20];          // each car does one lap in every loop
     var half = function (side, time, s) { return Math.max(0, side * Math.sin(2 * Math.PI * (time / 1000 - s / LONG))); };
     power.drawAt = function (time) {
       var t = time % LOOP, on = { "": 1, a: pull("a", t), b: pull("b", t) };
@@ -96,9 +97,11 @@
       power.querySelectorAll(".trigger").forEach(function (g) { g.setAttribute("transform", "rotate(" + (46 * on[g.getAttribute("data-who")]).toFixed(1) + " 385 420)"); });
       power.querySelectorAll(".racer").forEach(function (car) {
         var who = car.getAttribute("data-who"), i = t / 20, k = Math.floor(i), d = gone[who][k] + (gone[who][k + 1] - gone[who][k]) * (i - k);
-        var x = road[0] - 60 + ((who === "a" ? 0.1 : 0.6) * LAP + d * SPEED) % LAP;
-        car.setAttribute("transform", "translate(" + x.toFixed(1) + " 254)");
-        car.querySelector(".glow").setAttribute("opacity", (0.75 * on[who] * half(who === "a" ? 1 : -1, time, railStart + x)).toFixed(2));
+        var x = ((who === "a" ? 0.75 : 0.25) * n + d * SPEED) % n, j = Math.floor(x), f = x - j, p = slot[j], q = slot[(j + 1) % n], a = slot[(j + n - 4) % n], b = slot[(j + 5) % n];
+        var angle = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+        car.setAttribute("transform", "translate(" + (p[0] + (q[0] - p[0]) * f).toFixed(1) + " " + (p[1] + (q[1] - p[1]) * f).toFixed(1) + ") rotate(" + angle.toFixed(1) + ") scale(.82)");
+        car.querySelector("text").setAttribute("transform", "translate(-14 0) rotate(" + (-angle).toFixed(1) + ")");
+        car.querySelector(".glow").setAttribute("opacity", (0.75 * on[who] * half(who === "a" ? 1 : -1, time, start + x * turn)).toFixed(2));
       });
       var text = on.a > 0.5 ? (on.b > 0.5 ? "Both drivers pull their triggers, so each car runs on its own half." : "Driver 1A pulls the trigger. Only the orange half flows, and only car 1A moves.")
         : on.b > 0.5 ? "Driver 1B pulls the trigger. Only the blue half flows, and only car 1B moves." : "Both triggers are released. Nothing flows, and both cars stop.";
