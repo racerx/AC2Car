@@ -8,7 +8,6 @@
 /* dark mode follows the visitor's system setting; --white is the raised surface */
 @media (prefers-color-scheme:dark){
   :root{--charcoal:#2a2d30;--paper:#131516;--white:#1d2022;--ink:#e9e9e7;--mute:#a9aeb1;--orange-ink:#f5935a;--steel:#7cc0e2;--line:#3b3f42}
-  .button.dark{box-shadow:inset 0 0 0 2px #8b8f92}
   .call button:hover{background:#ffffff14}
   figure img[src$=".png"],.plans img,.story aside img,.steps .drawing img{filter:brightness(.88)}
 }
@@ -171,8 +170,6 @@ a[data-zoom]{display:block;cursor:zoom-in}
 .more{margin:2rem 0 0}
 .cols3+blockquote{margin-top:3rem}
 .big{font-size:clamp(1.15rem,2vw,1.35rem);max-width:40rem;margin:0}
-.button.dark{background:var(--black);color:#fff}
-.button.dark:hover{background:#333}
 .scrollx{overflow-x:auto}
 table{border-collapse:collapse;width:100%;line-height:1.4}
 th{text-align:left;font-weight:600}

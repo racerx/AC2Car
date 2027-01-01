@@ -235,7 +235,7 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 <div class="rails" aria-hidden="true"></div>
 <div class="wrap">
 <p>AC2Car doubles the number of regular slot cars you can race on a home track, each with its own controller. You can build it yourself at home, with a bit of ingenuity and very little expense.</p>
-<div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a><a class="button line" href="@/build/">Build a track</a></div>
+<div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a></div>
 </div></div>
 <section class="band white"><div class="wrap"><h2>How it works</h2>
 <div class="feature">{race}<div><h3>Pick your lane every lap</h3><p>Cars go back to the driving lane each lap. Hold your button at the lane changer to take the passing lane and get by a slower car.</p>{racetrack.CALL}</div></div>
