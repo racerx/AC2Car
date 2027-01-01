@@ -4,7 +4,7 @@
 Usage: python3 tools/build.py <new or previously built output folder>
 Needs only Python 3. Links are relative, so the site works at any address.
 """
-import glob, html, json, os, posixpath, re, shutil, sys
+import glob, html, json, os, re, shutil, sys
 from datetime import date
 
 OUT = sys.argv[1]
@@ -18,7 +18,6 @@ shutil.copytree("site/static", OUT)
 open(f"{OUT}/{MARK}", "w").close()
 open(f"{OUT}/.nojekyll", "w").close()   # keep files whose names start with "_"
 
-UP = "@/blog/wp-content/uploads/2009/03/"
 NAV = [("detailed-information/", "How It Works"), ("track-building/", "Track Building"), ("lane-changing/", "Lane Changing"),
        ("electrical/", "Electrical"), ("gallery/", "Our Tracks"), ("posts/", "Blog")]
 esc = lambda s: html.escape(s, quote=True)
@@ -82,17 +81,10 @@ def write(url, title, content, desc="", head="", index=True):
         fh.write(doc)
     if index: urls.append(url)
 
-def redirect(url, target):
-    rel = posixpath.relpath("/" + target, "/" + url) + ("/" if target.endswith("/") or not target else "")
-    os.makedirs(f"{OUT}/{url}", exist_ok=True)
-    with open(f"{OUT}/{url}index.html", "w", encoding="utf-8") as fh:
-        fh.write(f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{SITE}/{target}">'
-                 f'<meta http-equiv="refresh" content="0; url={rel}"></head><body><a href="{rel}">This page has moved.</a></body></html>\n')
-
 def titlebar(h1, sub=""):
     return f'<div class="title"><div class="wrap"><h1>{h1}</h1>{f"<p>{sub}</p>" if sub else ""}</div></div>'
 
-pages = {p["slug"]: p for p in map(read, glob.glob("site/content/pages/*.html"))}
+pages = {p["slug"]: p for p in map(read, sorted(glob.glob("site/content/pages/*.html")))}
 posts = sorted(map(read, glob.glob("site/content/posts/*.html")), key=lambda p: (p["date"], p["slug"]), reverse=True)
 galleries = json.load(open("site/content/galleries.json", encoding="utf-8"))
 search = []
@@ -155,10 +147,6 @@ for g in galleries:
     write(f'gallery/{g["slug"]}/', f'{g["title"]} | AC2Car', titlebar(esc(g["title"]), f'{len(g["photos"])} photos. <a href="#story">Read the story of the track</a>') +
           f'<div class="wrap page"><div><div class="photos">{pics}</div><div class="prose story" id="story"><h2>The story of the track</h2>{story}</div></div></div>', clip(g["story"][0]))
     search.append({"url": f'gallery/{g["slug"]}/', "title": g["title"], "text": " ".join(g["story"])})
-    old = f'gallery/nggallery/all/{g["slug"]}-click-to-view-gallery/'
-    subs = ["", "slideshow/", "thumbnails/"]
-    subs += [f"thumbnails/page/{i}/" for i in (1, 2, 3)] + [f"page/{i}/{v}" for i in (1, 2, 3) for v in ("", "slideshow/", "thumbnails/")]
-    for sub in subs: redirect(old + sub, f'gallery/{g["slug"]}/')
 
 # ---------- home ----------
 def road(y, inches, slots, label):
@@ -181,13 +169,13 @@ TOPICS = [("detailed-information/", "d1.jpg", "How It Works", "Twice the cars, a
           ("track-building/", "two.jpg", "Track Building", "Slot spacing, turns, banking and the router base."),
           ("lane-changing/", "jimmylanechangeredo.jpg", "Lane Changing", "Three kinds of lane changer you can make at home."),
           ("electrical/", "dave-porsche.jpg", "Electrical", "The circuit, the transformer, the diodes and the schematics.")]
-topics = "".join(f'<a href="@/{u}"><img src="{UP}{i}" alt="" loading="lazy"><b>{t}</b><span>{d}</span></a>' for u, i, t, d in TOPICS)
-PLANS = [("ac2cartrackwiring", "Track wiring"), ("ac2carcarwiring", "Car wiring"), ("ac2carlanespacing", "Slot spacing, drawing 1"),
-         ("ac2carrouterbase", "Router base, drawing 2"), ("ac2carverticallanechange", "Vertical lane changers"), ("AC2CarLapTimer", "Lap counter")]
+topics = "".join(f'<a href="@/{u}"><img src="@/images/{i}" alt="" loading="lazy"><b>{t}</b><span>{d}</span></a>' for u, i, t, d in TOPICS)
+PLANS = [("track-wiring", "Track wiring"), ("car-wiring", "Car wiring"), ("slot-spacing", "Slot spacing, drawing 1"),
+         ("router-base", "Router base, drawing 2"), ("vertical-lane-changers", "Vertical lane changers"), ("lap-counter", "Lap counter")]
 def size(f):
-    b = os.path.getsize(f"site/static/blog/wp-content/uploads/2009/03/{f}.pdf")
+    b = os.path.getsize(f"site/static/plans/{f}.pdf")
     return f"{b/1e6:.1f} MB" if b > 1e6 else f"{round(b/1e3)} KB"
-plans = "".join(f'<li><a href="{UP}{f}.pdf"><img src="{UP}{f}-thumb.jpg" alt="" width="480" height="360" loading="lazy"><b>{t}</b><span>PDF, {size(f)}</span></a></li>' for f, t in PLANS)
+plans = "".join(f'<li><a href="@/plans/{f}.pdf"><img src="@/plans/{f}.jpg" alt="" width="480" height="360" loading="lazy"><b>{t}</b><span>PDF, {size(f)}</span></a></li>' for f, t in PLANS)
 recent = "".join(f'<li><a href="@/{p["slug"]}/">{esc(p["title"])}</a><p>{day(p["date"])}</p></li>' for p in posts[:4])
 FREEP = "https://www.freep.com/picture-gallery/news/local/michigan/detroit/2022/03/31/dearborn-man-has-one-largest-slot-car-tracks-country/7208230001/"
 write("", "AC2Car: A system for realistic racing with passing for scale models", f'''
@@ -225,19 +213,33 @@ home = open(f"{OUT}/index.html", encoding="utf-8").read()
 home = home.replace("</head>", "<script>(function(){var m=" + json.dumps(ids) + ",q=/[?&](?:p|page_id)=(\\d+)/.exec(location.search);if(q&&m[q[1]])location.replace(m[q[1]])})()</script>\n</head>", 1)
 open(f"{OUT}/index.html", "w", encoding="utf-8").write(home)
 
-# ---------- search, old addresses, feed, sitemap ----------
+# ---------- search, feed, sitemap ----------
 write("search/", "Search | AC2Car", titlebar("Search") + '''<div class="wrap page"><div>
 <form class="search" action="./"><input type="search" id="s" name="s" aria-label="Search the site"><button>Search</button></form>
 <p id="status" role="status"></p><ul class="list" id="results"></ul></div></div>''', "Search AC2Car.com", index=False)
 json.dump(search, open(f"{OUT}/search/index.json", "w", encoding="utf-8"), ensure_ascii=False)
-for a, b in {"contact/": "contact-us/", "about/": "", "author/admin/": "posts/", "author/admin/page/2/": "posts/", "posts/page/2/": "posts/", "2009/04/": "posts/", "2009/04/page/2/": "posts/",
-             "2009/05/": "posts/", "2010/06/": "posts/", "2013/05/": "posts/", "feed/": "feed.xml",
-             **{f"posts/{x}/": f"{y}/" for x, y in (("contact", "contact-us"), ("detailed-information", "detailed-information"), ("electrical", "electrical"), ("gallery", "gallery"), ("lane-changing", "lane-changing"), ("track-building", "track-building"))},
-             **{f"how-to-make-dave-beaties-weathered-signs/{x}/": "how-to-make-dave-beaties-weathered-signs/" for x in ("32nd-scale-laguna-seca-tower-060-1", "img00155", "img00156", "img00159", "img00161")}}.items():
-    redirect(a, b)
 items = "".join(f'<item><title>{esc(p["title"])}</title><link>{SITE}/{p["slug"]}/</link><guid>{SITE}/{p["slug"]}/</guid><pubDate>{date.fromisoformat(p["date"]):%a, %d %b %Y} 12:00:00 +0000</pubDate>'
                 f'<description>{esc(clip(plain(p["body"]) or p["title"], 300))}</description></item>\n' for p in posts[:10])
 open(f"{OUT}/feed.xml", "w", encoding="utf-8").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>AC2Car</title><link>{SITE}/</link><description>News and questions from the AC2Car track builders</description>\n{items}</channel></rss>\n')
 open(f"{OUT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}/{u}</loc></url>" for u in urls) + "</urlset>\n")
-open(f"{OUT}/404.html", "w").write(f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | AC2Car</title></head><body style="background:#0b0b0c;color:#fff;font:1.25rem/1.6 Futura,system-ui,sans-serif;padding:10vh 8vw"><h1>We can’t find that page</h1><p><a style="color:#a7d3e8" href="{SITE}/">Go to the AC2Car home page</a></p></body></html>\n')
+
+# ---------- page not found, and addresses from the WordPress site ----------
+# GitHub Pages shows 404.html for any missing address, so the old addresses are
+# sent on from there instead of each needing its own folder. First match wins.
+MOVED = [[r"^(?:blog/)?wp-content/uploads/2009/03/" + old + r"\.pdf$", f"plans/{new}.pdf"] for old, new in (
+             ("ac2cartrackwiring", "track-wiring"), ("ac2carcarwiring", "car-wiring"), ("ac2carlanespacing", "slot-spacing"),
+             ("ac2carrouterbase", "router-base"), ("ac2carverticallanechange", "vertical-lane-changers"), ("AC2CarLapTimer", "lap-counter"))]
+MOVED += [[r"^(?:blog/)?wp-content/uploads/\d+/\d+/([^/]+)$", "images/$1"],
+          [r"^gallery/nggallery/all/(.+?)-click-to-view-gallery(?:/.*)?$", "gallery/$1/"],
+          [r"^(how-to-make-dave-beaties-weathered-signs)/.+$", "$1/"],
+          [r"^posts/(?:contact|contact-us)$", "contact-us/"],
+          [r"^posts/(detailed-information|electrical|gallery|lane-changing|track-building)$", "$1/"],
+          [r"^(?:posts/page/\d+|author/.+|20\d\d/\d\d(?:/page/\d+)?)$", "posts/"],
+          [r"^contact$", "contact-us/"], [r"^about$", ""], [r"^feed$", "feed.xml"]]
+open(f"{OUT}/404.html", "w", encoding="utf-8").write(f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | AC2Car</title>
+<script>(function(){{var p=location.pathname.replace(/^\\/+|(\\/index\\.html|\\/+)$/g,""),m={json.dumps(MOVED)};
+for(var i=0;i<m.length;i++){{var r=new RegExp(m[i][0]);if(r.test(p)){{location.replace("/"+p.replace(r,m[i][1])+location.hash);return}}}}}})()</script>
+</head><body style="background:#0b0b0c;color:#fff;font:1.25rem/1.6 Futura,system-ui,sans-serif;padding:10vh 8vw"><h1>We can’t find that page</h1><p><a style="color:#a7d3e8" href="{SITE}/">Go to the AC2Car home page</a></p></body></html>
+''')
 print(len(urls), "pages")

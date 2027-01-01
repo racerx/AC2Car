@@ -7,18 +7,18 @@ Needs pdftoppm (poppler) and Pillow. Only run it again if a plan's PDF changes.
 import io, subprocess
 from PIL import Image
 
-UP = "site/static/blog/wp-content/uploads/2009/03"
+PLANS_DIR = "site/static/plans"
 SIZE = (480, 360)
 # file: page, turn (degrees counterclockwise), crop as left, top, right, bottom in points after turning
-PLANS = {"ac2cartrackwiring": (1, 0, (100, 78, 668, 542)),
-         "ac2carcarwiring": (1, 0, (20, 84, 582, 480)),
-         "ac2carlanespacing": (1, -90, (26, 14, 770, 590)),
-         "ac2carrouterbase": (1, 90, (26, 14, 770, 590)),
-         "ac2carverticallanechange": (11, 0, (92, 72, 520, 354)),
-         "AC2CarLapTimer": (1, 0, (45, 12, 600, 422))}
+PLANS = {"track-wiring": (1, 0, (100, 78, 668, 542)),
+         "car-wiring": (1, 0, (20, 84, 582, 480)),
+         "slot-spacing": (1, -90, (26, 14, 770, 590)),
+         "router-base": (1, 90, (26, 14, 770, 590)),
+         "vertical-lane-changers": (11, 0, (92, 72, 520, 354)),
+         "lap-counter": (1, 0, (45, 12, 600, 422))}
 DPI = 200
 for name, (page, turn, box) in PLANS.items():
-    png = subprocess.run(["pdftoppm", "-r", str(DPI), "-png", "-f", str(page), "-l", str(page), f"{UP}/{name}.pdf"], check=True, stdout=subprocess.PIPE).stdout
+    png = subprocess.run(["pdftoppm", "-r", str(DPI), "-png", "-f", str(page), "-l", str(page), f"{PLANS_DIR}/{name}.pdf"], check=True, stdout=subprocess.PIPE).stdout
     im = Image.open(io.BytesIO(png)).convert("RGB")
     if turn:
         im = im.rotate(turn, expand=True)
@@ -31,4 +31,4 @@ for name, (page, turn, box) in PLANS.items():
         w = round(im.height * 4 / 3)
         x = (im.width - w) // 2
         out = im.crop((x, 0, x + w, im.height)).resize(SIZE, Image.LANCZOS)
-    out.save(f"{UP}/{name}-thumb.jpg", quality=82, optimize=True)
+    out.save(f"{PLANS_DIR}/{name}.jpg", quality=82, optimize=True)
