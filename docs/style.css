@@ -123,6 +123,8 @@ a[data-zoom]{display:block;cursor:zoom-in}
 .photos a:hover img{filter:brightness(1.12)}
 .prose .photos.signs{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
 .prose .signs figure{float:none;width:auto;max-width:none;margin:0}
+.wirings{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;margin:1.2rem 0 1.6rem;clear:both}
+.prose .wirings figure{float:none;width:auto;max-width:none;margin:0}
 .story{margin-top:3rem}
 .list{list-style:none;margin:0;padding:0;max-width:52rem}
 .list li{padding:1.2rem 0;border-bottom:1px solid var(--line)}
