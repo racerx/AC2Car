@@ -6,6 +6,7 @@ Needs only Python 3. Links are relative, so the site works at any address.
 """
 import glob, html, json, os, re, shutil, sys
 from datetime import date
+import racetrack
 
 OUT = sys.argv[1]
 SITE = "https://ac2car.com"
@@ -198,6 +199,7 @@ for n in (4, 6, 8):
     y += w * 15 + 52
 roads = f'<svg class="scale" viewBox="0 0 560 {y-50:g}" role="img" aria-label="Roads for 4, 6 and 8 cars at the same scale. Each has two groups of slots with a passing gap in the middle.">{strips}</svg>'
 
+race = racetrack.drawing()
 def wave():
     """Two swings of AC: the upper half powers car A, the lower half car B."""
     import math
@@ -210,19 +212,6 @@ def wave():
     out += f'<path d="{line(pts)}" fill="none" stroke="currentColor" stroke-width="3"/>'
     out += '<g font-size="22" font-weight="600"><text x="100" y="38" text-anchor="middle" fill="#a8430a">Car A</text><text x="220" y="280" text-anchor="middle" fill="#1f6486">Car B</text><text x="340" y="38" text-anchor="middle" fill="#a8430a">Car A</text><text x="460" y="280" text-anchor="middle" fill="#1f6486">Car B</text></g>'
     return f'<svg class="scale" viewBox="20 10 520 285" role="img" aria-label="A wave of alternating current. The upper halves power car A and the lower halves power car B.">{out}</svg>'
-
-def loop():
-    """One lane seen from above: two slots around the track that meet before the lane changer."""
-    outer = "M330 326H440A110 133 0 0 0 440 60H120A110 133 0 0 0 120 326H170C190 326 195 300 215 300H270C300 300 300 326 330 326Z"
-    inner = "M330 274H440A58 81 0 0 0 440 112H120A58 81 0 0 0 120 274H170C190 274 195 300 215 300H270C300 300 300 274 330 274Z"
-    both = lambda c, w: f'<path d="{outer}" fill="none" stroke="{c}" stroke-width="{w}"/><path d="{inner}" fill="none" stroke="{c}" stroke-width="{w}"/>'
-    car = lambda fill, path, d, name: (f'<g><rect x="-17" y="-9" width="34" height="18" rx="5" fill="{fill}"/><rect x="-6" y="-7" width="11" height="14" rx="3" fill="#fff" opacity=".75"/>'
-                                       f'<animateMotion dur="{d}" repeatCount="indefinite" rotate="auto" path="{path}"/></g>')
-    road_ = '<path d="M120 86H440A84 107 0 0 1 440 300H120A84 107 0 0 1 120 86Z" fill="none" stroke="#3a3d40" stroke-width="92"/>'
-    return ('<svg class="scale loop" viewBox="-30 20 620 375" role="img" aria-label="A lane with two slots, one on the outside of the road and one on the inside. They join at the lane changer, where each driver picks a side.">'
-            + road_ + both("#d98a55", 9) + both("#000", 3) + '<circle cx="270" cy="300" r="9" fill="#fff" stroke="#ee6c1f" stroke-width="5"/>'
-            + car("#ee6c1f", outer, "9s", "A") + car("#4aa8d4", inner, "8s", "B")
-            + '<g font-size="21" font-weight="600" fill="currentColor" text-anchor="middle"><text x="280" y="186">Inside or outside?</text><text x="280" y="212">You pick every lap</text><text x="270" y="384">Lane changer</text></g></svg>')
 
 strip = "".join(f'<a href="@/gallery/{g["slug"]}/"><img src="@/photos/{g["slug"]}/{g["cover"]}.webp" alt="" width="640" height="427"><span>{esc(g["title"])}<small>{FACT[g["slug"]]}</small></span></a>' for g in galleries)
 PLANS = [("track-wiring", "Track wiring"), ("car-wiring", "Car wiring"), ("slot-spacing", "Slot spacing, drawing 1"),
@@ -245,7 +234,7 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 </div></div>
 <section class="band white"><div class="wrap"><h2>How it works</h2><div class="three">
 <div>{wave()}<h3>Two drivers share a lane</h3><p>A train transformer and a few diodes give each car its own half of the power. You don’t need digital cars.</p></div>
-<div>{loop()}<h3>Pick your side every lap</h3><p>Press a button at the lane changer to take the inside, or stay outside. That is how you pass.</p></div>
+<div>{race}<h3>Pick your side every lap</h3><p>Each lane runs along both sides of the road. At the lane changer, take the side the slower car didn’t. That is how you pass.</p></div>
 <div>{diagram}<h3>Fit almost twice the track</h3><p>The narrower road leaves room for almost double the length of track in the same space.</p></div>
 </div><p class="more"><a href="@/detailed-information/">Read the full explanation, with a comparison table</a></p></div></section>
 <section class="band"><div class="wrap"><h2>Where to start</h2><div class="tiles start">
@@ -266,7 +255,7 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 GUIDE = [("how-it-works", "detailed-information/", "How AC2Car works", "Two drivers share each lane with their own controllers, and every lane has two ways around the track. See how AC2Car works and how it compares."),
          ("build", "build/", "Build a track", "What you need to try AC2Car, six steps to a finished track, slot spacing, and all the plans and schematics."),
          ("questions", "questions/", "Questions", "Short answers about AC2Car cars, transformers, controllers, racing and building.")]
-parts = {"wave": wave(), "loop": loop(), "roads": roads, "plans": plans, "original": re.sub(r"<(/?)h2>", r"<\1h3>", pages["detailed-information"]["body"])}
+parts = {"wave": wave(), "race": race, "roads": roads, "plans": plans, "original": re.sub(r"<(/?)h2>", r"<\1h3>", pages["detailed-information"]["body"])}
 for name, url, title, desc in GUIDE:
     body = re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m[1]], open(f"site/content/guide/{name}.html", encoding="utf-8").read())
     write(url, f"{title} | AC2Car", body, desc)

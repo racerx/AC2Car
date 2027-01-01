@@ -46,9 +46,66 @@
     box.addEventListener("close", function () { links[at].focus(); });
   }
 
-  // moving diagrams stand still for people who ask for less motion
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches)
-    document.querySelectorAll("svg.loop").forEach(function (s) { s.pauseAnimations(); });
+  // four cars on a small road course (drawn by tools/racetrack.py)
+  // Every lap the leader holds up the second car, and the other two pass on the
+  // other side. The order changes each lap and is back where it began after four.
+  document.querySelectorAll(".race").forEach(function (race) {
+    var LAP = 13000, GAP = 0.036, slots = {}, cars = {}, n = 0;
+    race.querySelectorAll(".slot").forEach(function (p) {
+      slots[p.getAttribute("data-way")] = p.getAttribute("d").slice(1, -1).split("L").map(function (q) { return q.split(" ").map(Number); });
+      n = slots[p.getAttribute("data-way")].length;
+    });
+    race.querySelectorAll(".car").forEach(function (c) { cars[c.getAttribute("data-name")] = c; });
+    var low = race.querySelector(".low"), high = race.querySelector(".high"), say = race.querySelector("p"), button = race.querySelector("button");
+    var over = race.getAttribute("data-over").split(",").map(Number);
+    var orders = [["Yellow", "Blue", "Green", "Orange"]];
+    for (var k = 0; k < 3; k++) orders.push([orders[k][2], orders[k][0], orders[k][3], orders[k][1]]);
+    var ease = function (u, a, b) { var t = Math.min(1, Math.max(0, (u - a) / (b - a))); return t * t * (3 - 2 * t); };
+    // how far each place in the order is from the front of the pack, in gaps
+    var place = [
+      function (u) { return -ease(u, 0.25, 0.8); },
+      function (u) { return -1 - ease(u, 0.25, 0.8) + 0.2 * ease(u, 0.15, 0.3) * (1 - ease(u, 0.58, 0.72)) - ease(u, 0.62, 0.85); },
+      function (u) { return -2 + 2 * ease(u, 0.2, 0.7); },
+      function (u) { return -3 + ease(u, 0.25, 0.7); }
+    ];
+    var at = function (ps, x) {
+      x = (x % n + n) % n;
+      var i = Math.floor(x), f = x - i, a = ps[i], b = ps[(i + 1) % n];
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    };
+    var draw = function (time) {
+      var lap = Math.floor(time / LAP) % 4, u = time % LAP / LAP, order = orders[lap];
+      order.forEach(function (name, i) {
+        var s = u + GAP * place[i](u), now = lap, was = i;
+        if (s < 0) { now = (lap + 3) % 4; was = orders[now].indexOf(name); }   // still finishing the last lap
+        var left = (now % 2 === 0) === (was < 2), car = cars[name];
+        var ps = slots[car.getAttribute("data-lane") + (left ? "L" : "R")], x = s * n;
+        var p = at(ps, x), a = at(ps, x - 2), b = at(ps, x + 2), on = (x + n) % n;
+        car.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ") rotate(" + (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(1) + ")");
+        var layer = on > over[0] + 1 && on < over[1] - 1 ? high : low;
+        if (car.parentNode !== layer) layer.appendChild(car);
+      });
+      var text = u < 0.28 ? order[0] + " picks a side and " + order[1] + " follows. " + order[2] + " and " + order[3] + " take the other side."
+        : u < 0.8 ? order[1] + " is stuck behind " + order[0] + ", so " + order[2] + " and " + order[3] + " go by on the other side."
+        : order[2] + " reaches the lane changer first and everyone picks again.";
+      if (say.textContent !== text) say.textContent = text;
+    };
+    var time = LAP * 0.1, last = null, seen = true, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var tick = function (now) {
+      if (!playing || !seen) { last = null; return; }
+      if (last !== null) time += Math.min(now - last, 100);
+      last = now; draw(time); requestAnimationFrame(tick);
+    };
+    var label = function () { button.textContent = playing ? "Pause" : "Play"; };
+    button.hidden = false; label();
+    button.addEventListener("click", function () { playing = !playing; label(); if (playing && last === null) requestAnimationFrame(tick); });
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) {
+      var was = seen; seen = e[e.length - 1].isIntersecting;
+      if (seen && !was && playing && last === null) requestAnimationFrame(tick);
+    }).observe(race);
+    race.drawAt = draw;
+    if (playing) requestAnimationFrame(tick);
+  });
 
   // search page
   var list = document.getElementById("results");
