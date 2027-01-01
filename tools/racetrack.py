@@ -94,17 +94,22 @@ def drawing():
         return out
     a, b = crossing()
     r = 17
-    start = [("Yellow", 0.47, "L"), ("Blue", 0.443, "L"), ("Green", 0.487, "R"), ("Orange", 0.433, "R")]
+    start = [("Yellow", 0.47, "R"), ("Blue", 0.443, "R"), ("Green", 0.487, "L"), ("Orange", 0.433, "L")]
     spec = {n: (c, l) for n, c, l in CARS}
     cars = "".join(car(n, *spec[n], round(s * N), w) for n, s, w in start)
     guides = "".join(f'<path class="slot" data-way="{l}{w}" d="{d(slot(l, w))}"/>' for l, w in ways)
     (lx, ly), (nx, ny) = MID[0], normal(0)
-    return f'''<div class="race" data-over="{a - r},{a + r}"><svg class="scale" viewBox="0 0 724 452" role="img" aria-label="A small road course seen from above, with a bridge. Four cars share two lanes. Two cars are stuck on one side of the road while the other two pass on the other side.">
+    labels = ""                                          # the driving lane is on the driver's right
+    for text, i, off, y in (("Passing lane", 46, -2, 268), ("Driving lane", 38, 2, 306)):
+        x0, y0 = MID[i][0] + normal(i)[0] * off * INCH, MID[i][1] + normal(i)[1] * off * INCH
+        labels += (f'<path d="M578 {y - 6}L{x0:.1f} {y0:.1f}" stroke="#111" stroke-width="5"/><path d="M578 {y - 6}L{x0:.1f} {y0:.1f}" stroke="#fff" stroke-width="2"/><circle cx="{x0:.1f}" cy="{y0:.1f}" r="5" fill="#fff" stroke="#111" stroke-width="1.5"/>'
+                   f'<text x="570" y="{y}" font-size="20" font-weight="600" text-anchor="end" fill="currentColor">{text}</text>')
+    return f'''<div class="race" data-over="{a - r},{a + r}"><svg class="scale" viewBox="0 0 724 452" role="img" aria-label="A small road course seen from above, with a bridge. Two cars are stuck in the driving lane while two others go by in the passing lane.">
 <g fill="none" stroke="none">{guides}</g>{road()}
 <path d="M{lx+nx*22:.1f} {ly+ny*22:.1f}L{lx-nx*22:.1f} {ly-ny*22:.1f}" stroke="#ee6c1f" stroke-width="5"/>
 <g class="low">{cars}</g><g>{road(a - r, a + r, False, True)}</g><g class="high"></g>
-<text x="{lx:.0f}" y="{ly+44:.0f}" font-size="20" font-weight="600" text-anchor="middle" fill="currentColor">Lane changer</text></svg>
-<div class="call"><p>Blue is stuck behind Yellow, so Green and Orange go by on the other side.</p><button type="button" hidden>Pause</button></div></div>'''
+<text x="{lx:.0f}" y="{ly+44:.0f}" font-size="20" font-weight="600" text-anchor="middle" fill="currentColor">Lane changer</text>{labels}</svg>
+<div class="call"><p>Blue is stuck behind Yellow in the driving lane, so Green and Orange go by in the passing lane.</p><button type="button" hidden>Pause</button></div></div>'''
 
 if __name__ == "__main__":
     for lane in (1, 2): print("lane", lane, *(f"{w}: {length(slot(lane, w)) / INCH / 12:.2f} ft" for w in "LR"))

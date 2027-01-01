@@ -47,8 +47,8 @@
   }
 
   // four cars on a small road course (drawn by tools/racetrack.py)
-  // Every lap the leader holds up the second car, and the other two pass on the
-  // other side. The order changes each lap and is back where it began after four.
+  // Every lap the leader holds up the second car in the driving lane (on the
+  // right), and the other two go by in the passing lane. The order changes each lap and is back where it began after four.
   document.querySelectorAll(".race").forEach(function (race) {
     var LAP = 13000, GAP = 0.036, slots = {}, cars = {}, n = 0;
     race.querySelectorAll(".slot").forEach(function (p) {
@@ -78,16 +78,16 @@
       order.forEach(function (name, i) {
         var s = u + GAP * place[i](u), now = lap, was = i;
         if (s < 0) { now = (lap + 3) % 4; was = orders[now].indexOf(name); }   // still finishing the last lap
-        var left = (now % 2 === 0) === (was < 2), car = cars[name];
+        var left = was > 1, car = cars[name];
         var ps = slots[car.getAttribute("data-lane") + (left ? "L" : "R")], x = s * n;
         var p = at(ps, x), a = at(ps, x - 2), b = at(ps, x + 2), on = (x + n) % n;
         car.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ") rotate(" + (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(1) + ")");
         var layer = on > over[0] + 1 && on < over[1] - 1 ? high : low;
         if (car.parentNode !== layer) layer.appendChild(car);
       });
-      var text = u < 0.28 ? order[0] + " picks a side and " + order[1] + " follows. " + order[2] + " and " + order[3] + " take the other side."
-        : u < 0.8 ? order[1] + " is stuck behind " + order[0] + ", so " + order[2] + " and " + order[3] + " go by on the other side."
-        : order[2] + " reaches the lane changer first and everyone picks again.";
+      var text = u < 0.28 ? order[0] + " and " + order[1] + " go back to the driving lane. " + order[2] + " and " + order[3] + " hold their buttons for the passing lane."
+        : u < 0.8 ? order[1] + " is stuck behind " + order[0] + " in the driving lane, so " + order[2] + " and " + order[3] + " go by in the passing lane."
+        : order[2] + " reaches the lane changer first. Everyone goes back to the driving lane unless they hold the button.";
       if (say.textContent !== text) say.textContent = text;
     };
     var time = LAP * 0.1, last = null, seen = true, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
