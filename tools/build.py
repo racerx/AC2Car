@@ -181,12 +181,12 @@ for k, g in enumerate(galleries):
 def road(y, inches, slots, label):
     """A strip of track drawn to scale: 15 units to the inch."""
     k = 15
-    out = [f'<rect x="0" y="{y}" width="560" height="{inches*k}" fill="#3a3d40"/>',
+    out = [f'<path d="M0 {y}H560V{y+inches*k}H0Z" fill="#3a3d40"/>',
            f'<path d="M0 {y+1}H560M0 {y+inches*k-1}H560" stroke="#fff" stroke-width="2"/>']
     for s in slots:
         c = y + s * k
         out.append(f'<path d="M0 {c-3}H560M0 {c+3}H560" stroke="#d98a55" stroke-width="3.4"/><path d="M0 {c}H560" stroke="#000" stroke-width="2"/>')
-    out.append(f'<text x="0" y="{y-12}" fill="currentColor" font-size="22" font-weight="600">{label}</text>')
+    out.append(f'<text x="0" y="{y-12}" font-size="22" font-weight="600">{label}</text>')
     return "".join(out)
 def slots(n):
     """Slot centers in inches for a 1/32 road with n slots, from Drawing 1."""
@@ -214,7 +214,7 @@ def wave():
         half = pts[k * 50:k * 50 + 51]
         out += f'<path d="{line(half)}Z" fill="{("#ee6c1f", "#2b7fa8")[k % 2]}"/>'
     out += f'<path d="{line(pts)}" fill="none" stroke="currentColor" stroke-width="3"/>'
-    out += '<g font-size="22" font-weight="600"><text x="100" y="38" text-anchor="middle" fill="#a8430a">Car A</text><text x="220" y="280" text-anchor="middle" fill="#1f6486">Car B</text><text x="340" y="38" text-anchor="middle" fill="#a8430a">Car A</text><text x="460" y="280" text-anchor="middle" fill="#1f6486">Car B</text></g>'
+    out += '<g font-size="22" font-weight="600"><text class="a" x="100" y="38" text-anchor="middle">Car A</text><text class="b" x="220" y="280" text-anchor="middle">Car B</text><text class="a" x="340" y="38" text-anchor="middle">Car A</text><text class="b" x="460" y="280" text-anchor="middle">Car B</text></g>'
     return f'<svg class="scale" viewBox="20 10 520 285" role="img" aria-label="A wave of alternating current. The upper halves power car A and the lower halves power car B.">{out}</svg>'
 
 strip = "".join(f'<a href="@/gallery/{g["slug"]}/"><img src="@/photos/{g["slug"]}/{g["cover"]}.webp" alt="" width="640" height="427"><span>{esc(g["title"])}<small>{FACT[g["slug"]]}</small></span></a>' for g in galleries)
@@ -236,10 +236,11 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 <p>AC2Car doubles the number of regular slot cars you can race on a home track, each with its own controller. You can build it yourself at home, with a bit of ingenuity and very little expense.</p>
 <div class="buttons"><a class="button" href="@/detailed-information/">See how it works</a><a class="button line" href="@/build/">Build a track</a></div>
 </div></div>
-<section class="band white"><div class="wrap"><h2>How it works</h2><div class="three">
-<div>{wave()}<h3>Two drivers share a slot</h3><p>A train transformer and a few diodes give each car its own half of the power. You don’t need digital cars.</p></div>
-<div>{race}<h3>Pick your lane every lap</h3><p>Cars go back to the driving lane each lap. Hold your button at the lane changer to take the passing lane and get by a slower car.</p></div>
-<div>{diagram}<h3>Fit almost twice the track</h3><p>The narrower road leaves room for almost double the length of track in the same space.</p></div>
+<section class="band white"><div class="wrap"><h2>How it works</h2>
+<div class="feature">{race}<div><h3>Pick your lane every lap</h3><p>Cars go back to the driving lane each lap. Hold your button at the lane changer to take the passing lane and get by a slower car.</p>{racetrack.CALL}</div></div>
+<div class="pair">
+<div>{wave()}<div><h3>Two drivers share a slot</h3><p>A train transformer and a few diodes give each car its own half of the power. You don’t need digital cars.</p></div></div>
+<div>{diagram}<div><h3>Fit almost twice the track</h3><p>The narrower road leaves room for almost double the length of track in the same space.</p></div></div>
 </div><p class="more"><a href="@/detailed-information/">Read the full explanation, with a comparison table</a></p></div></section>
 <section class="band"><div class="wrap"><h2>Where to start</h2><div class="tiles start">
 <a href="@/detailed-information/"><img src="@/images/d1.jpg" alt="" loading="lazy"><b>I’m new to this</b><span>What AC2Car is, how it compares and what it’s like to drive.</span></a>
@@ -259,7 +260,7 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 GUIDE = [("how-it-works", "detailed-information/", "How AC2Car works", "Two drivers share each slot with their own controllers, and the road has a driving lane and a passing lane. See how AC2Car works and how it compares."),
          ("build", "build/", "Build a track", "What you need to try AC2Car, six steps to a finished track, slot spacing, and all the plans and schematics."),
          ("questions", "questions/", "Questions", "Short answers about AC2Car cars, transformers, controllers, racing and building.")]
-parts = {"wave": wave(), "race": race, "roads": roads, "plans": plans, "original": re.sub(r"<(/?)h2>", r"<\1h3>", pages["detailed-information"]["body"])}
+parts = {"wave": wave(), "race": race, "call": racetrack.CALL, "roads": roads, "plans": plans, "original": re.sub(r"<(/?)h2>", r"<\1h3>", pages["detailed-information"]["body"])}
 for name, url, title, desc in GUIDE:
     body = re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m[1]], open(f"site/content/guide/{name}.html", encoding="utf-8").read())
     write(url, f"{title} | AC2Car", body, desc)
