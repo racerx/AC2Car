@@ -10,7 +10,7 @@ from PIL import Image
 PLANS_DIR = "site/static/plans"
 SIZE = (480, 360)
 # file: page, turn (degrees counterclockwise), crop as left, top, right, bottom in points after turning
-PLANS = {"track-wiring": (1, 0, (100, 78, 668, 542)),
+PLANS = {"track-wiring": (1, 0, (14, 14, 778, 598)),
          "car-wiring": (1, 0, (20, 84, 582, 480)),
          "slot-spacing": (1, -90, (26, 14, 770, 590)),
          "router-base": (1, 90, (26, 14, 770, 590)),

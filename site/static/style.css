@@ -190,6 +190,8 @@ th,td{padding:.8rem 1rem .8rem 0;border-bottom:1px solid var(--line);vertical-al
   .tiles.start img{grid-row:1/3;height:100%;aspect-ratio:auto;min-height:7rem}
 }
 .parts tbody th{width:42%}
+.terms{margin-top:clamp(2rem,5vw,3.5rem);scroll-margin-top:6rem}
+@media (min-width:48rem){.terms .parts tbody th{width:17rem}}
 .nums td,.nums th:not(:first-child){white-space:nowrap;text-align:right;width:5rem}
 .nums tbody th{width:auto}
 .note{color:var(--mute);max-width:46rem;margin:1.5rem 0 0}

@@ -2,15 +2,16 @@
 """Draw the 4, 6 and 8 car pages of the track wiring PDF.
 
 Usage: python3 tools/make_track_wiring.py
-Needs reportlab, pypdf and pdftoppm (poppler). Page 1 is the original 2006
-drawing for one slot and is kept as it is. Pages 2 to 4 repeat that circuit
-for each pair of drivers, and are also saved as pictures for the Electrical page.
+Needs reportlab, pypdf and pdftoppm (poppler). Pages 1 to 3 repeat the
+original 2006 circuit for each pair of drivers, and are also saved as pictures
+for the Electrical page. The original drawing, of one pair, is the last page.
 """
 import io, os, subprocess
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 
 PDF = "site/static/plans/track-wiring.pdf"
+ONE_PAIR = "tools/track-wiring-one-pair.pdf"
 W, H = 792, 612
 GREEN, GOLD, INK = "#12a312", "#e6ab12", "#111111"
 FEED = ["#1f4fe0", "#d9480f", "#8430b8", "#0e7f95"]          # one color for each pair of drivers
@@ -18,7 +19,7 @@ TOP, BUS1, JOIN = 474, 44, 372
 
 def page(c, cars):
     pairs = cars // 2
-    names = [("ABCDEFGH"[2 * i], "ABCDEFGH"[2 * i + 1]) for i in range(pairs)]
+    names = [(f"{i + 1}A", f"{i + 1}B") for i in range(pairs)]     # lane number, then A car or B car
     def line(colour, *pts, width=2.2):
         c.setStrokeColor(colour); c.setLineWidth(width); c.setLineCap(1); c.setLineJoin(1)
         p = c.beginPath(); p.moveTo(*pts[0])
@@ -33,7 +34,7 @@ def page(c, cars):
     c.setStrokeColor(INK); c.setLineWidth(2.5); c.rect(18, 18, W - 36, H - 36)
     text(34, 560, "AC2Car.com", 26, colour="#a5a5a5")
     text(188, 567, f"Track Wiring Schematic: {cars} cars", 17, True)
-    text(188, 551, f"The two car circuit on page 1, repeated for each pair of drivers. All {cars} cars share one transformer.", 9.5)
+    text(188, 551, f"Every pair of drivers has the same circuit. All {cars} cars share one transformer. The last page shows one pair up close.", 9.5)
 
     # the road, seen from above
     pitch, mid = 30, 34
@@ -59,7 +60,7 @@ def page(c, cars):
             order = ["#ffffff", "#e81717", "#111111"]
             for n, fill in enumerate(order if k == 0 else order[::-1]):
                 c.setFillColor(fill); c.setStrokeColor(INK); c.setLineWidth(1); c.circle(121 + n * 19, y, 7, fill=1)
-            text(108, y + 13.5, f"Driver {name}", 9.5, True)
+            text(108, y + 13.5, f"Lane {name}", 9.5, True)
             c.setFillColor("#ffffff"); c.setStrokeColor(INK); c.setLineWidth(1.8)
             x, s = 290, 1 if k == 0 else -1                      # s: the way the current flows, 1 toward the track
             p = c.beginPath(); p.moveTo(x - 9 * s, y - 9); p.lineTo(x - 9 * s, y + 9); p.lineTo(x + 7 * s, y); p.close(); c.drawPath(p, fill=1)
@@ -86,7 +87,7 @@ def page(c, cars):
             c.setFillColor(GOLD); c.setStrokeColor(INK); c.setLineWidth(0.9); c.rect(x + side * 7 - 3.5, bottom + 4, 7, top - bottom - 8, fill=1)
         c.setFillColor(INK); c.rect(x - 1.7, bottom, 3.4, top - bottom, stroke=0, fill=1)
         dot(FEED[i], x + 7, feeds[i], 4.6); dot(GREEN, x - 7, ty + 43, 4.6)
-        text(x, top + 6, " ".join(names[i]), 9.5, True, FEED[i], "c")
+        text(x, top + 6, " ".join(names[i]), 8.5, True, FEED[i], "c")
     ax = x0 + pairs * pitch + mid / 2 - 5
     line(INK, (ax, 106), (ax, 156), width=2.5)
     c.setFillColor(INK); p = c.beginPath(); p.moveTo(ax - 6, 154); p.lineTo(ax + 6, 154); p.lineTo(ax, 168); p.close(); c.drawPath(p, fill=1)
@@ -96,8 +97,8 @@ def page(c, cars):
     notes = [["A dot is a joint. Lines without a dot only cross.",
               "Terminal 2 joins the left rail of every slot.",
               "Each pair's wire joins the right rail of both its slots."],
-             ["Red (brake) terminals stay unconnected. The second driver's station is turned around here.",
-              f"On the car wiring schematic, cars {like(0)} are car A, and cars {like(1)} are car B.",
+             ["Red (brake) terminals stay unconnected. The B stations are turned around here.",
+              f"{like(0)} are A cars. {like(1)} are B cars. See the car wiring schematic.",
               "At the lane changer, leave gaps in the tape so that left and right rails never touch."]]
     for x, lines in zip((280, 482), notes):
         for n, s in enumerate(lines): text(x, 60 - n * 12, s, 6.9 if x > 300 else 7.4)
@@ -107,12 +108,11 @@ buf = io.BytesIO()
 c = canvas.Canvas(buf, pagesize=(W, H), invariant=1)
 for cars in (4, 6, 8): page(c, cars)
 c.save()
-first = PdfReader(PDF).pages[0]
 out = PdfWriter()
-out.add_page(first)
 for p in PdfReader(buf).pages: out.add_page(p)
-out.add_metadata({"/Title": "AC2Car track wiring schematic: 2, 4, 6 and 8 cars"})
+out.add_page(PdfReader(ONE_PAIR).pages[0])
+out.add_metadata({"/Title": "AC2Car track wiring schematic: 4, 6 and 8 cars"})
 with open(PDF + ".new", "wb") as f: out.write(f)
 os.replace(PDF + ".new", PDF)
-for n, cars in enumerate((4, 6, 8), 2):
+for n, cars in enumerate((4, 6, 8), 1):
     subprocess.run(["pdftoppm", "-r", "150", "-png", "-singlefile", "-f", str(n), "-l", str(n), PDF, f"site/static/images/track-wiring-{cars}-cars"], check=True)
