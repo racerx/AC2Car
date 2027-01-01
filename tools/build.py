@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build AC2Car.org from site/ into an output folder.
+"""Build AC2Car.com from site/ into an output folder.
 
 Usage: python3 tools/build.py <new or previously built output folder>
 Needs only Python 3. Links are relative, so the site works at any address.
@@ -8,7 +8,7 @@ import glob, html, json, os, posixpath, re, shutil, sys
 from datetime import date
 
 OUT = sys.argv[1]
-SITE = "https://ac2car.org"
+SITE = "https://ac2car.com"
 MARK = ".built-by-build-py"
 if os.path.exists(OUT):
     if not os.path.exists(f"{OUT}/{MARK}"):
@@ -69,7 +69,7 @@ def write(url, title, content, desc="", head="", index=True):
 {content}
 </main>
 <footer class="bottom"><div class="wrap">
-<p>AC2Car.org, the home of AC2Car racing</p>
+<p>AC2Car.com, the home of AC2Car racing</p>
 <nav aria-label="More"><a href="@/testimonials/">Testimonials</a><a href="@/contact-us/">Contact</a><a href="@/search/">Search</a><a href="@/feed.xml">RSS</a><a href="https://github.com/racerx/AC2Car">GitHub</a></nav>
 </div></footer>
 </body>
@@ -226,7 +226,7 @@ open(f"{OUT}/index.html", "w", encoding="utf-8").write(home)
 # ---------- search, old addresses, feed, sitemap ----------
 write("search/", "Search | AC2Car", titlebar("Search") + '''<div class="wrap page"><div>
 <form class="search" action="./"><input type="search" id="s" name="s" aria-label="Search the site"><button>Search</button></form>
-<p id="status" role="status"></p><ul class="list" id="results"></ul></div></div>''', "Search AC2Car.org", index=False)
+<p id="status" role="status"></p><ul class="list" id="results"></ul></div></div>''', "Search AC2Car.com", index=False)
 json.dump(search, open(f"{OUT}/search/index.json", "w", encoding="utf-8"), ensure_ascii=False)
 for a, b in {"contact/": "contact-us/", "about/": "", "author/admin/": "posts/", "author/admin/page/2/": "posts/", "posts/page/2/": "posts/", "2009/04/": "posts/", "2009/04/page/2/": "posts/",
              "2009/05/": "posts/", "2010/06/": "posts/", "2013/05/": "posts/", "feed/": "feed.xml",
