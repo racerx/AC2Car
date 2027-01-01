@@ -46,6 +46,43 @@
     box.addEventListener("close", function () { links[at].focus(); });
   }
 
+  // moving drawings: run only while on screen, with a pause button, and wait for Play if the visitor prefers less motion
+  var play = function (drawing, button, draw, time) {
+    var last = null, seen = true, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var tick = function (now) {
+      if (!playing || !seen) { last = null; return; }
+      if (last !== null) time += Math.min(now - last, 100);
+      last = now; draw(time); requestAnimationFrame(tick);
+    };
+    var label = function () { button.textContent = playing ? "Pause" : "Play"; };
+    button.hidden = false; label();
+    button.addEventListener("click", function () { playing = !playing; label(); if (playing && last === null) requestAnimationFrame(tick); });
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) {
+      var was = seen; seen = e[e.length - 1].isIntersecting;
+      if (seen && !was && playing && last === null) requestAnimationFrame(tick);
+    }).observe(drawing);
+    if (playing) requestAnimationFrame(tick);
+  };
+
+  // the AC wave on its way from the transformer to the cars (drawn by tools/powerpath.py)
+  document.querySelectorAll(".power").forEach(function (power) {
+    var LONG = +power.getAttribute("data-wave"), HIGH = +power.getAttribute("data-height"), shapes = [];
+    power.querySelectorAll(".wave").forEach(function (g) {
+      var wire = g.getAttribute("data-wire").split(" ").map(function (p) { return p.split(",").map(Number); });
+      var back = wire.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).reverse().join("L");
+      g.querySelectorAll("path").forEach(function (path) { shapes.push({ path: path, side: +path.getAttribute("data-side"), wire: wire, back: back }); });
+    });
+    power.drawAt = function (time) {
+      shapes.forEach(function (s) {
+        s.path.setAttribute("d", "M" + s.wire.map(function (p) {
+          var v = Math.max(0, s.side * Math.sin(2 * Math.PI * (time / 2600 - p[4] / LONG))) * HIGH * s.side;
+          return (p[0] + p[2] * v).toFixed(1) + " " + (p[1] + p[3] * v).toFixed(1);
+        }).join("L") + "L" + s.back + "Z");
+      });
+    };
+    play(power, power.parentNode.querySelector(".call button"), power.drawAt, 0);
+  });
+
   // four cars on a small road course (drawn by tools/racetrack.py)
   // Every lap the leader holds up the second car in the driving lane (on the
   // right), and the other two go by in the passing lane. The order changes each lap and is back where it began after four.
@@ -91,21 +128,8 @@
         : order[2] + " reaches the lane changer first. Everyone goes back to the driving lane unless they hold the button.";
       if (say.textContent !== text) say.textContent = text;
     };
-    var time = LAP * 0.1, last = null, seen = true, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
-    var tick = function (now) {
-      if (!playing || !seen) { last = null; return; }
-      if (last !== null) time += Math.min(now - last, 100);
-      last = now; draw(time); requestAnimationFrame(tick);
-    };
-    var label = function () { button.textContent = playing ? "Pause" : "Play"; };
-    button.hidden = false; label();
-    button.addEventListener("click", function () { playing = !playing; label(); if (playing && last === null) requestAnimationFrame(tick); });
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) {
-      var was = seen; seen = e[e.length - 1].isIntersecting;
-      if (seen && !was && playing && last === null) requestAnimationFrame(tick);
-    }).observe(race);
     race.drawAt = draw;
-    if (playing) requestAnimationFrame(tick);
+    play(race, button, draw, LAP * 0.1);
   });
 
   // search page
