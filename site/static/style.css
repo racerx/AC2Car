@@ -154,10 +154,12 @@ a[data-zoom]{display:block;cursor:zoom-in}
 .cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem 2.5rem}
 .race{min-width:0}
 .scale text{fill:currentColor}
-.power{max-width:33rem;margin:0 auto;--wire:#8a8f92}
+.power{overflow-x:auto;margin-top:1.6rem;--wire:#8a8f92}.power svg{display:block;width:100%;min-width:42rem;height:auto}
+.power .names text,.power text{fill:currentColor}
 .power text{font-size:21px;font-weight:600}
 .power .wires path{fill:none;stroke:var(--wire);stroke-width:2.5}
-.power .back{fill:none;stroke:#12a312;stroke-width:3}.power .joint{fill:#12a312}
+.power .back{fill:none;stroke:#12a312;stroke-width:3}.power .joint{fill:#12a312}.power .dot{fill:var(--wire)}
+.swipe{display:none}@media (max-width:44rem){.swipe{display:inline}}
 .power .part rect,.power .part circle,.power .part path{fill:#fff;stroke:#111;stroke-width:2.5;stroke-linejoin:round}
 .power .part text{fill:#111}.power .part .bar{stroke:currentColor;stroke-width:6}
 .feature{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem);align-items:center}
