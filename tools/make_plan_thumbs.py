@@ -15,7 +15,7 @@ PLANS = {"ac2cartrackwiring": (1, 0, (100, 78, 668, 542)),
          "ac2carlanespacing": (1, -90, (26, 14, 770, 590)),
          "ac2carrouterbase": (1, 90, (26, 14, 770, 590)),
          "ac2carverticallanechange": (11, 0, (92, 72, 520, 354)),
-         "AC2CarLapTimer": (1, 0, (45, 12, 615, 430))}
+         "AC2CarLapTimer": (1, 0, (45, 12, 600, 422))}
 DPI = 200
 for name, (page, turn, box) in PLANS.items():
     png = subprocess.run(["pdftoppm", "-r", str(DPI), "-png", "-f", str(page), "-l", str(page), f"{UP}/{name}.pdf"], check=True, stdout=subprocess.PIPE).stdout
