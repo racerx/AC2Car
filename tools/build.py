@@ -187,7 +187,7 @@ PLANS = [("ac2cartrackwiring", "Track wiring"), ("ac2carcarwiring", "Car wiring"
 def size(f):
     b = os.path.getsize(f"site/static/blog/wp-content/uploads/2009/03/{f}.pdf")
     return f"{b/1e6:.1f} MB" if b > 1e6 else f"{round(b/1e3)} KB"
-plans = "".join(f'<li><a href="{UP}{f}.pdf">{t}<span>PDF, {size(f)}</span></a></li>' for f, t in PLANS)
+plans = "".join(f'<li><a href="{UP}{f}.pdf"><img src="{UP}{f}-thumb.jpg" alt="" width="480" height="360" loading="lazy"><b>{t}</b><span>PDF, {size(f)}</span></a></li>' for f, t in PLANS)
 recent = "".join(f'<li><a href="@/{p["slug"]}/">{esc(p["title"])}</a><p>{day(p["date"])}</p></li>' for p in posts[:4])
 FREEP = "https://www.freep.com/picture-gallery/news/local/michigan/detroit/2022/03/31/dearborn-man-has-one-largest-slot-car-tracks-country/7208230001/"
 write("", "AC2Car: A system for realistic racing with passing for scale models", f'''
