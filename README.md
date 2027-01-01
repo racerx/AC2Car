@@ -19,4 +19,5 @@ To change the site, edit the files in `site`, then rebuild and push to `gh-pages
     python3 tools/build.py docs
 
 The 4, 6 and 8 car pages of the track wiring PDF are drawn by `tools/make_track_wiring.py`. Run it before the build if you change them.
+
 Keep `site/static/CNAME`. The ac2car.com address depends on it.
