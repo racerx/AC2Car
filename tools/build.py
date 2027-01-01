@@ -4,7 +4,7 @@
 Usage: python3 tools/build.py <new or previously built output folder>
 Needs only Python 3. Links are relative, so the site works at any address.
 """
-import glob, html, json, os, re, shutil, sys
+import glob, hashlib, html, json, os, re, shutil, sys
 from datetime import date
 import racetrack
 
@@ -39,6 +39,10 @@ def day(iso):
     d = date.fromisoformat(iso)
     return f"{d:%B} {d.day}, {d.year}"
 
+def version(name):
+    """Changes whenever the file does, so browsers never pair a new page with an old script."""
+    return hashlib.sha256(open(f"site/static/{name}", "rb").read()).hexdigest()[:8]
+
 urls = []
 def write(url, title, content, desc="", head="", index=True):
     """url is '' for home or 'folder/'. '@/' in content means the site root."""
@@ -57,8 +61,8 @@ def write(url, title, content, desc="", head="", index=True):
 <link rel="alternate" type="application/rss+xml" title="AC2Car" href="@/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="@/style.css">
-<script src="@/site.js" defer></script>
+<link rel="stylesheet" href="@/style.css?v={version("style.css")}">
+<script src="@/site.js?v={version("site.js")}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
