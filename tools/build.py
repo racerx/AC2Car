@@ -240,7 +240,7 @@ write("", "AC2Car: A system for realistic racing with passing for scale models",
 <section class="band white"><div class="wrap"><h2>How it works</h2>
 <div class="feature">{race}<div><h3>Pick your lane every lap</h3><p>Cars go back to the driving lane each lap. Hold your button at the lane changer to take the passing lane and get by a slower car.</p>{racetrack.CALL}</div></div>
 <div class="pair">
-<div>{wave()}<div><h3>Two drivers share a slot</h3><p>A train transformer and a few diodes give each car its own half of the power. You don’t need digital cars.</p></div></div>
+<div>{wave()}<div><h3>Two drivers share a slot</h3><p>A train transformer and a few diodes give each car its own half of the AC wave, at a slightly higher voltage than a DC track. You don’t need digital cars.</p></div></div>
 <div>{diagram}<div><h3>Fit almost twice the track</h3><p>The narrower road leaves room for almost double the length of track in the same space.</p></div></div>
 </div><p class="more"><a href="@/detailed-information/">Read the full explanation, with a comparison table</a></p></div></section>
 <section class="band"><div class="wrap"><h2>Where to start</h2><div class="tiles start">
