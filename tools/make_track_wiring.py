@@ -19,7 +19,7 @@ TOP, BUS1, JOIN = 474, 44, 372
 
 def page(c, cars):
     pairs = cars // 2
-    names = [("ABCDEFGH"[2 * i], "ABCDEFGH"[2 * i + 1]) for i in range(pairs)]
+    names = [(f"{i + 1}A", f"{i + 1}B") for i in range(pairs)]     # lane number, then A car or B car
     def line(colour, *pts, width=2.2):
         c.setStrokeColor(colour); c.setLineWidth(width); c.setLineCap(1); c.setLineJoin(1)
         p = c.beginPath(); p.moveTo(*pts[0])
@@ -60,7 +60,7 @@ def page(c, cars):
             order = ["#ffffff", "#e81717", "#111111"]
             for n, fill in enumerate(order if k == 0 else order[::-1]):
                 c.setFillColor(fill); c.setStrokeColor(INK); c.setLineWidth(1); c.circle(121 + n * 19, y, 7, fill=1)
-            text(108, y + 13.5, f"Driver {name}", 9.5, True)
+            text(108, y + 13.5, f"Lane {name}", 9.5, True)
             c.setFillColor("#ffffff"); c.setStrokeColor(INK); c.setLineWidth(1.8)
             x, s = 290, 1 if k == 0 else -1                      # s: the way the current flows, 1 toward the track
             p = c.beginPath(); p.moveTo(x - 9 * s, y - 9); p.lineTo(x - 9 * s, y + 9); p.lineTo(x + 7 * s, y); p.close(); c.drawPath(p, fill=1)
@@ -87,7 +87,7 @@ def page(c, cars):
             c.setFillColor(GOLD); c.setStrokeColor(INK); c.setLineWidth(0.9); c.rect(x + side * 7 - 3.5, bottom + 4, 7, top - bottom - 8, fill=1)
         c.setFillColor(INK); c.rect(x - 1.7, bottom, 3.4, top - bottom, stroke=0, fill=1)
         dot(FEED[i], x + 7, feeds[i], 4.6); dot(GREEN, x - 7, ty + 43, 4.6)
-        text(x, top + 6, " ".join(names[i]), 9.5, True, FEED[i], "c")
+        text(x, top + 6, " ".join(names[i]), 8.5, True, FEED[i], "c")
     ax = x0 + pairs * pitch + mid / 2 - 5
     line(INK, (ax, 106), (ax, 156), width=2.5)
     c.setFillColor(INK); p = c.beginPath(); p.moveTo(ax - 6, 154); p.lineTo(ax + 6, 154); p.lineTo(ax, 168); p.close(); c.drawPath(p, fill=1)
@@ -97,8 +97,8 @@ def page(c, cars):
     notes = [["A dot is a joint. Lines without a dot only cross.",
               "Terminal 2 joins the left rail of every slot.",
               "Each pair's wire joins the right rail of both its slots."],
-             ["Red (brake) terminals stay unconnected. The second driver's station is turned around here.",
-              f"On the car wiring schematic, cars {like(0)} are car A, and cars {like(1)} are car B.",
+             ["Red (brake) terminals stay unconnected. The B stations are turned around here.",
+              f"{like(0)} are A cars. {like(1)} are B cars. See the car wiring schematic.",
               "At the lane changer, leave gaps in the tape so that left and right rails never touch."]]
     for x, lines in zip((280, 482), notes):
         for n, s in enumerate(lines): text(x, 60 - n * 12, s, 6.9 if x > 300 else 7.4)
